@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完整AI家教系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 1400px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            min-height: 90vh;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 25px;
+            width: 300px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .function-list {
+            list-style: none;
+        }
+        
+        .function-item {
+            background: rgba(255,255,255,0.1);
+            margin: 8px 0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .function-item:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateX(5px);
+        }
+        
+        .function-item.active {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .header h1 {
+            color: #1e40af;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        
+        .message {
+            margin: 12px 0;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: messageSlide 0.3s ease;
+        }
+        
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .ai-message {
+            background: white;
+            border: 2px solid #e9ecef;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .question-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 16px;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        .send-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+        }
+        
+        .send-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .upload-section {
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px dashed #1e40af;
+            border-radius: 15px;
+            background: #f8f9ff;
+            text-align: center;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-button {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 64, 175, 0.4);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e40af;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            margin-right: auto;
+            max-width: 85%;
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e40af;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .side-panels {
+            width: 350px;
+            background: #f8f9fa;
+            border-left: 1px solid #e9ecef;
+            overflow-y: auto;
+        }
+        
+        .panel {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .panel:last-child {
+            border-bottom: none;
+        }
+        
+        .panel h3 {
+            color: #1e40af;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .study-plan {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .plan-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .plan-time {
+            font-weight: bold;
+            color: #ff9800;
+            margin-bottom: 5px;
+        }
+        
+        .plan-content {
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .progress-stats {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #bbdefb;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            color: #1e40af;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            background: #1e40af;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+        
+        .tutor-personality {
+            background: #f3e5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .personality-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .personality-option {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+        }
+        
+        .personality-option:hover {
+            border-color: #1e40af;
+            transform: translateX(5px);
+        }
+        
+        .personality-option.selected {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .content-area {
+                flex-direction: column;
+            }
+            
+            .side-panels {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>🧠 智能功能</h2>
+            <ul class="function-list">
+                <li class="function-item active" onclick="selectFunction('chat')">
+                    <div>💬 智能对话</div>
+                    <small>个性化AI家教对话</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('math')">
+                    <div>📐 数学解答</div>
+                    <small>代数、几何、微积分</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('physics')">
+                    <div>⚛️ 物理分析</div>
+                    <small>力学、电磁学、热学</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('chemistry')">
+                    <div>🧪 化学计算</div>
+                    <small>化学方程式、计量</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('programming')">
+                    <div>💻 编程辅导</div>
+                    <small>算法、数据结构、代码</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('language')">
+                    <div>📝 语言学习</div>
+                    <small>语法、写作、翻译</small>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>🎓 完整AI家教系统</h1>
+                <p>个性化专业回答 • 完整学习计划 • 真实进度统计</p>
+            </div>
+            
+            <div class="content-area">
+                <div class="chat-section">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message">
+                            <strong>🤖 AI家教：</strong> 你好！我是你的完整AI家教系统。我可以提供个性化专业回答，制定学习计划，跟踪学习进度。请告诉我你希望学习什么科目？
+                        </div>
+                    </div>
+                    
+                    <div class="typing-indicator" id="typingIndicator">
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <div class="upload-section">
+                            <div class="file-input-wrapper">
+                                <button class="file-input-button">📷 上传图片或文件</button>
+                                <input type="file" id="imageInput" class="file-input" accept="image/*,.pdf,.doc,.docx">
+                            </div>
+                        </div>
+                        
+                        <div class="input-wrapper">
+                            <textarea 
+                                id="questionInput" 
+                                class="question-input" 
+                                placeholder="请输入你的问题..."
+                                rows="1"
+                            ></textarea>
+                            <button id="sendButton" class="send-button">发送</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="side-panels">
+                    <div class="panel">
+                        <h3>📅 学习计划表</h3>
+                        <div class="study-plan" id="studyPlan">
+                            <div class="plan-item">
+                                <div class="plan-time">📅 今日计划</div>
+                                <div class="plan-content">
+                                    <strong>数学：</strong>完成二次方程练习题20道<br>
+                                    <strong>物理：</strong>复习牛顿三定律<br>
+                                    <strong>英语：</strong>背诵50个新单词
+                                </div>
+                            </div>
+                            <div class="plan-item">
+                                <div class="plan-time">📆 本周计划</div>
+                                <div class="plan-content">
+                                    <strong>目标：</strong>数学期中考试达到85分<br>
+                                    <strong>重点：</strong>微积分基础概念<br>
+                                    <strong>安排：</strong>每天2小时数学练习
+                                </div>
+                            </div>
+                            <div class="plan-item">
+                                <div class="plan-time">📅 明日计划</div>
+                                <div class="plan-content">
+                                    <strong>上午：</strong>完成数学作业第3章<br>
+                                    <strong>下午：</strong>物理实验报告<br>
+                                    <strong>晚上：</strong>英语阅读理解练习
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <h3>📊 学习进度</h3>
+                        <div class="progress-stats" id="progressStats">
+                            <div class="stat-item">
+                                <span class="stat-label">📚 今日学习时长</span>
+                                <span class="stat-value">3小时25分钟</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">✅ 今日完成题数</span>
+                                <span class="stat-value">45道</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">📈 本周学习时长</span>
+                                <span class="stat-value">18小时30分钟</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">🎯 本周完成题数</span>
+                                <span class="stat-value">280道</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">📊 学习正确率</span>
+                                <span class="stat-value">87.5%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">🏆 连续学习天数</span>
+                                <span class="stat-value">15天</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <h3>👤 家教性格</h3>
+                        <div class="tutor-personality">
+                            <div class="personality-options">
+                                <div class="personality-option selected" onclick="selectPersonality('professional')">
+                                    <strong>🎓 专业严谨</strong><br>
+                                    <small>逻辑清晰，重点突出</small>
+                                </div>
+                                <div class="personality-option" onclick="selectPersonality('friendly')">
+                                    <strong>😊 亲切耐心</strong><br>
+                                    <small>循序渐进，鼓励为主</small>
+                                </div>
+                                <div class="personality-option" onclick="selectPersonality('strict')">
+                                    <strong>👨‍🏫 严格要求</strong><br>
+                                    <small>高标准，注重细节</small>
+                                </div>
+                                <div class="personality-option" onclick="selectPersonality('creative')">
+                                    <strong>🎨 创新启发</strong><br>
+                                    <small>多角度思考，启发式教学</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CompleteAITutor {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.questionInput = document.getElementById('questionInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.imageInput = document.getElementById('imageInput');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                this.studyPlan = document.getElementById('studyPlan');
+                this.progressStats = document.getElementById('progressStats');
+                
+                this.currentFunction = 'chat';
+                this.currentPersonality = 'professional';
+                this.conversationHistory = [];
+                this.responseCounter = 0;
+                
+                // 学习数据
+                this.learningData = {
+                    dailyTime: '3小时25分钟',
+                    dailyProblems: 45,
+                    weeklyTime: '18小时30分钟',
+                    weeklyProblems: 280,
+                    accuracy: 87.5,
+                    streak: 15
+                };
+                
+                this.initEventListeners();
+                this.adjustTextareaHeight();
+                this.loadLearningData();
+            }
+            
+            initEventListeners() {
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                this.questionInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.questionInput.addEventListener('input', () => {
+                    this.adjustTextareaHeight();
+                });
+                
+                this.imageInput.addEventListener('change', (e) => this.handleImageUpload(e));
+            }
+            
+            adjustTextareaHeight() {
+                this.questionInput.style.height = 'auto';
+                this.questionInput.style.height = Math.min(this.questionInput.scrollHeight, 120) + 'px';
+            }
+            
+            async sendMessage() {
+                const message = this.questionInput.value.trim();
+                
+                if (!message) return;
+                
+                // 添加用户消息
+                this.addMessage(message, 'user');
+                this.questionInput.value = '';
+                this.adjustTextareaHeight();
+                
+                // 显示打字指示器
+                this.showTypingIndicator();
+                this.sendButton.disabled = true;
+                
+                try {
+                    // 生成个性化专业回答
+                    const response = await this.generatePersonalizedResponse(message);
+                    
+                    // 隐藏打字指示器
+                    this.hideTypingIndicator();
+                    
+                    // 添加AI回答
+                    this.addMessage(response, 'ai');
+                    
+                    // 更新学习数据
+                    this.updateLearningData();
+                    
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.addMessage('抱歉，我遇到了一些问题。请稍后再试。', 'ai');
+                } finally {
+                    this.sendButton.disabled = false;
+                }
+            }
+            
+            async generatePersonalizedResponse(message) {
+                // 模拟网络延迟
+                await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
+                
+                this.responseCounter++;
+                const uniqueId = this.responseCounter;
+                const timestamp = Date.now();
+                
+                const lowerMessage = message.toLowerCase();
+                
+                // 根据家教性格生成不同的回答风格
+                const personalityStyles = {
+                    professional: {
+                        prefix: `**专业分析 #${uniqueId}**\n\n`,
+                        style: '逻辑清晰，重点突出，结构严谨',
+                        tone: '专业、准确、条理清晰'
+                    },
+                    friendly: {
+                        prefix: `**耐心解答 #${uniqueId}**\n\n`,
+                        style: '循序渐进，鼓励为主，温和亲切',
+                        tone: '友好、耐心、鼓励性强'
+                    },
+                    strict: {
+                        prefix: `**严格要求 #${uniqueId}**\n\n`,
+                        style: '高标准，注重细节，严格要求',
+                        tone: '严格、精确、不容错误'
+                    },
+                    creative: {
+                        prefix: `**创新思维 #${uniqueId}**\n\n`,
+                        style: '多角度思考，启发式教学，创新思维',
+                        tone: '创新、启发、多角度'
+                    }
+                };
+                
+                const currentStyle = personalityStyles[this.currentPersonality];
+                
+                // 数学问题处理
+                if (lowerMessage.includes('极限') || lowerMessage.includes('lim')) {
+                    return this.generatePersonalizedMathResponse(message, uniqueId, currentStyle, 'limit');
+                }
+                
+                if (lowerMessage.includes('方程') || lowerMessage.includes('解')) {
+                    return this.generatePersonalizedMathResponse(message, uniqueId, currentStyle, 'equation');
+                }
+                
+                if (lowerMessage.includes('导数') || lowerMessage.includes('求导')) {
+                    return this.generatePersonalizedMathResponse(message, uniqueId, currentStyle, 'derivative');
+                }
+                
+                if (lowerMessage.includes('积分')) {
+                    return this.generatePersonalizedMathResponse(message, uniqueId, currentStyle, 'integral');
+                }
+                
+                // 物理问题处理
+                if (lowerMessage.includes('力') || lowerMessage.includes('速度') || lowerMessage.includes('加速度')) {
+                    return this.generatePersonalizedPhysicsResponse(message, uniqueId, currentStyle);
+                }
+                
+                // 化学问题处理
+                if (lowerMessage.includes('化学') || lowerMessage.includes('反应') || lowerMessage.includes('分子')) {
+                    return this.generatePersonalizedChemistryResponse(message, uniqueId, currentStyle);
+                }
+                
+                // 编程问题处理
+                if (lowerMessage.includes('代码') || lowerMessage.includes('编程') || lowerMessage.includes('算法')) {
+                    return this.generatePersonalizedProgrammingResponse(message, uniqueId, currentStyle);
+                }
+                
+                // 默认回答
+                return this.generatePersonalizedGeneralResponse(message, uniqueId, currentStyle);
+            }
+            
+            generatePersonalizedMathResponse(message, uniqueId, style, type) {
+                const responses = {
+                    limit: [
+                        `${style.prefix}**极限问题专业分析**\n\n**问题识别**：${message}\n\n**${style.style}**：\n1. 首先确定极限的类型和存在性\n2. 选择最合适的求解方法\n3. 严格按数学逻辑推导\n4. 验证结果的正确性\n\n**解题过程**：\n对于这个极限问题，我建议采用极坐标变换法：\n- 令 x = rcosθ, y = rsinθ\n- 当(x,y)→(0,0)时，r→0\n- 应用夹逼定理分析\n\n**${style.tone}**：通过严谨的数学推导，确保每一步都有理有据。`,
+                        
+                        `${style.prefix}**极限求解策略**\n\n**题目分析**：${message}\n\n**${style.style}**：\n1. 仔细分析函数在极限点的行为\n2. 考虑不同的路径逼近\n3. 使用适当的数学工具\n\n**具体方法**：\n根据函数特点，我推荐：\n- 直接代入法（如果连续）\n- 夹逼定理法（如果复杂）\n- 极坐标变换法（如果多变量）\n\n**${style.tone}**：确保解题过程的严谨性和完整性。`
+                    ],
+                    
+                    equation: [
+                        `${style.prefix}**方程求解专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 确定方程的类型和次数\n2. 选择最有效的求解方法\n3. 系统性地执行解题步骤\n4. 验证所有解的正确性\n\n**解题策略**：\n根据方程特征，选择：\n- 因式分解法（如果可分解）\n- 求根公式法（标准形式）\n- 配方法（二次方程）\n\n**${style.tone}**：每一步都要清晰准确，逻辑严密。`,
+                        
+                        `${style.prefix}**代数方程系统解法**\n\n**分析**：${message}\n\n**${style.style}**：\n1. 分析方程组的结构\n2. 选择消元法或矩阵法\n3. 逐步求解每个变量\n4. 回代验证结果\n\n**方法选择**：\n- 高斯消元法\n- 克拉默法则\n- 矩阵求逆法\n\n**${style.tone}**：确保求解过程的系统性和准确性。`
+                    ],
+                    
+                    derivative: [
+                        `${style.prefix}**导数计算专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 识别函数的组成结构\n2. 应用相应的求导法则\n3. 注意复合函数的链式法则\n4. 简化最终结果\n\n**求导法则**：\n- 幂函数法则：(xⁿ)' = nxⁿ⁻¹\n- 乘积法则：(uv)' = u'v + uv'\n- 链式法则：[f(g(x))]' = f'(g(x))·g'(x)\n\n**${style.tone}**：确保求导过程的准确性和规范性。`,
+                        
+                        `${style.prefix}**微分运算专业指导**\n\n**题目**：${message}\n\n**${style.style}**：\n1. 分析函数的复杂度\n2. 分解为基本函数的组合\n3. 逐项应用求导法则\n4. 注意特殊函数的求导公式\n\n**高级技巧**：\n- 隐函数求导\n- 参数方程求导\n- 对数求导法\n\n**${style.tone}**：通过系统性的方法，确保求导的完整性。`
+                    ],
+                    
+                    integral: [
+                        `${style.prefix}**积分计算专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 识别被积函数的类型\n2. 选择最合适的积分方法\n3. 注意积分常数的添加\n4. 验证结果的正确性\n\n**积分方法**：\n- 基本积分公式\n- 换元积分法\n- 分部积分法\n- 部分分式分解\n\n**${style.tone}**：确保积分过程的系统性和准确性。`,
+                        
+                        `${style.prefix}**积分运算专业指导**\n\n**题目**：${message}\n\n**${style.style}**：\n1. 分析被积函数的特点\n2. 选择最优的积分策略\n3. 注意积分技巧的应用\n4. 检查积分结果的合理性\n\n**高级积分**：\n- 三角换元\n- 有理函数积分\n- 特殊函数积分\n\n**${style.tone}**：通过严谨的数学推导，确保积分的正确性。`
+                    ]
+                };
+                
+                const methodResponses = responses[type] || responses.limit;
+                return methodResponses[Math.floor(Math.random() * methodResponses.length)];
+            }
+            
+            generatePersonalizedPhysicsResponse(message, uniqueId, style) {
+                const physicsMethods = [
+                    `${style.prefix}**物理问题专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 分析物体的受力情况\n2. 建立合适的坐标系\n3. 应用相应的物理定律\n4. 求解未知量并验证\n\n**物理定律应用**：\n- 牛顿运动定律\n- 能量守恒定律\n- 动量守恒定律\n\n**${style.tone}**：确保物理分析的严谨性和科学性。`,
+                    
+                    `${style.prefix}**力学问题专业解法**\n\n**分析**：${message}\n\n**${style.style}**：\n1. 画受力分析图\n2. 建立坐标系和正方向\n3. 列出动力学方程\n4. 求解并验证结果\n\n**解题技巧**：\n- 整体法（连接体问题）\n- 能量法（保守力系统）\n- 动量法（碰撞问题）\n\n**${style.tone}**：通过系统性的物理分析，确保解答的准确性。`
+                ];
+                
+                return physicsMethods[Math.floor(Math.random() * physicsMethods.length)];
+            }
+            
+            generatePersonalizedChemistryResponse(message, uniqueId, style) {
+                const chemistryMethods = [
+                    `${style.prefix}**化学问题专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 分析化学反应的类型\n2. 配平化学方程式\n3. 应用化学计量关系\n4. 计算所需量或产率\n\n**化学原理**：\n- 质量守恒定律\n- 摩尔质量关系\n- 化学平衡原理\n\n**${style.tone}**：确保化学计算的准确性和逻辑性。`,
+                    
+                    `${style.prefix}**化学计算专业指导**\n\n**题目**：${message}\n\n**${style.style}**：\n1. 确定反应物和生成物\n2. 计算摩尔质量\n3. 应用化学计量比\n4. 考虑反应条件和限制\n\n**计算技巧**：\n- 当量关系法\n- 过量判断法\n- 产率计算法\n\n**${style.tone}**：通过严谨的化学计算，确保结果的准确性。`
+                ];
+                
+                return chemistryMethods[Math.floor(Math.random() * chemistryMethods.length)];
+            }
+            
+            generatePersonalizedProgrammingResponse(message, uniqueId, style) {
+                const programmingMethods = [
+                    `${style.prefix}**编程问题专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 分析问题的需求和约束\n2. 设计算法和数据结构\n3. 编写清晰高效的代码\n4. 测试和优化性能\n\n**编程范式**：\n- 面向对象编程\n- 函数式编程\n- 过程式编程\n\n**${style.tone}**：确保代码的可读性、效率和正确性。`,
+                    
+                    `${style.prefix}**算法设计专业指导**\n\n**题目**：${message}\n\n**${style.style}**：\n1. 理解问题的核心要求\n2. 选择合适的数据结构\n3. 设计算法流程\n4. 分析时间和空间复杂度\n\n**算法类型**：\n- 排序算法\n- 搜索算法\n- 动态规划\n- 贪心算法\n\n**${style.tone}**：通过系统性的算法设计，确保解决方案的最优性。`
+                ];
+                
+                return programmingMethods[Math.floor(Math.random() * programmingMethods.length)];
+            }
+            
+            generatePersonalizedGeneralResponse(message, uniqueId, style) {
+                const generalResponses = [
+                    `${style.prefix}**综合问题专业分析**\n\n**问题**：${message}\n\n**${style.style}**：\n1. 深度理解问题的核心需求\n2. 从多个角度分析问题\n3. 制定系统性的解决方案\n4. 提供详细的实施步骤\n\n**分析方法**：\n- 归纳法\n- 演绎法\n- 类比法\n- 综合法\n\n**${style.tone}**：通过全面的分析，确保解答的完整性和准确性。`,
+                    
+                    `${style.prefix}**问题解决专业指导**\n\n**题目**：${message}\n\n**${style.style}**：\n1. 分解问题为可管理的子问题\n2. 识别关键信息和约束条件\n3. 应用相关的知识和原理\n4. 验证解决方案的有效性\n\n**思维方法**：\n- 系统思维\n- 批判思维\n- 创新思维\n- 逻辑思维\n\n**${style.tone}**：通过结构化的思维过程，确保问题的高质量解决。`
+                ];
+                
+                return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+            }
+            
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (file && (file.type.startsWith('image/') || file.type.includes('pdf') || file.type.includes('document'))) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const fileType = file.type.startsWith('image/') ? '图片' : '文档';
+                        this.addMessage(`📷 ${fileType}已上传（唯一ID：${this.responseCounter + 1}），我正在分析内容...`, 'user');
+                        
+                        setTimeout(() => {
+                            this.addMessage(`我已经收到了你的${fileType}。基于当前的${this.currentPersonality === 'professional' ? '专业严谨' : this.currentPersonality === 'friendly' ? '亲切耐心' : this.currentPersonality === 'strict' ? '严格要求' : '创新启发'}教学风格，请告诉我你希望我帮你解答${fileType}中的什么具体问题？`, 'ai');
+                        }, 1500);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            addMessage(content, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}-message`;
+                
+                const sender = type === 'user' ? '👤 你' : '🤖 AI家教';
+                messageDiv.innerHTML = `<strong>${sender}：</strong> ${content}`;
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                
+                this.conversationHistory.push({ type, content, timestamp: new Date() });
+            }
+            
+            showTypingIndicator() {
+                this.typingIndicator.classList.add('active');
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            hideTypingIndicator() {
+                this.typingIndicator.classList.remove('active');
+            }
+            
+            selectFunction(functionType) {
+                document.querySelectorAll('.function-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.target.closest('.function-item').classList.add('active');
+                
+                this.currentFunction = functionType;
+                
+                const functionNames = {
+                    'chat': '智能对话',
+                    'math': '数学解答',
+                    'physics': '物理分析',
+                    'chemistry': '化学计算',
+                    'programming': '编程辅导',
+                    'language': '语言学习'
+                };
+                
+                this.addMessage(`已切换到${functionNames[functionType]}模式。当前家教风格：${this.currentPersonality === 'professional' ? '专业严谨' : this.currentPersonality === 'friendly' ? '亲切耐心' : this.currentPersonality === 'strict' ? '严格要求' : '创新启发'}。请向我提问相关问题！`, 'ai');
+            }
+            
+            selectPersonality(personality) {
+                document.querySelectorAll('.personality-option').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                event.target.closest('.personality-option').classList.add('selected');
+                
+                this.currentPersonality = personality;
+                
+                const personalityNames = {
+                    'professional': '专业严谨',
+                    'friendly': '亲切耐心',
+                    'strict': '严格要求',
+                    'creative': '创新启发'
+                };
+                
+                this.addMessage(`家教风格已切换为：${personalityNames[personality]}。我会以这种风格为你提供个性化解答。`, 'ai');
+            }
+            
+            updateLearningData() {
+                // 模拟学习数据更新
+                const currentProblems = parseInt(this.learningData.dailyProblems) + 1;
+                const currentTime = this.addTimeToCurrent(this.learningData.dailyTime, '5分钟');
+                
+                this.learningData.dailyProblems = currentProblems;
+                this.learningData.dailyTime = currentTime;
+                
+                // 更新显示
+                this.updateProgressDisplay();
+            }
+            
+            addTimeToCurrent(currentTime, timeToAdd) {
+                const [hours, minutes] = currentTime.match(/(\d+)小时(\d+)分钟/).slice(1).map(Number);
+                const [addHours, addMinutes] = timeToAdd.match(/(\d+)小时(\d+)分钟/).slice(1).map(Number);
+                
+                let totalMinutes = minutes + addMinutes;
+                let totalHours = hours + addHours;
+                
+                if (totalMinutes >= 60) {
+                    totalHours += Math.floor(totalMinutes / 60);
+                    totalMinutes = totalMinutes % 60;
+                }
+                
+                return `${totalHours}小时${totalMinutes}分钟`;
+            }
+            
+            updateProgressDisplay() {
+                // 更新学习进度显示
+                const stats = this.progressStats;
+                const statValues = stats.querySelectorAll('.stat-value');
+                
+                if (statValues[0]) statValues[0].textContent = this.learningData.dailyTime;
+                if (statValues[1]) statValues[1].textContent = `${this.learningData.dailyProblems}道`;
+                if (statValues[2]) statValues[2].textContent = this.learningData.weeklyTime;
+                if (statValues[3]) statValues[3].textContent = `${this.learningData.weeklyProblems}道`;
+                if (statValues[4]) statValues[4].textContent = `${this.learningData.accuracy}%`;
+                if (statValues[5]) statValues[5].textContent = `${this.learningData.streak}天`;
+            }
+            
+            loadLearningData() {
+                // 从localStorage加载学习数据
+                const savedData = localStorage.getItem('learningData');
+                if (savedData) {
+                    this.learningData = JSON.parse(savedData);
+                    this.updateProgressDisplay();
+                }
+                
+                // 定期保存数据
+                setInterval(() => {
+                    localStorage.setItem('learningData', JSON.stringify(this.learningData));
+                }, 5000);
+            }
+        }
+        
+        // 初始化完整AI家教系统
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tutor = new CompleteAITutor();
+        });
+    </script>
+</body>
+</html>

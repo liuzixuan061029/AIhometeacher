@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能家教系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #e0f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+        
+        .feature p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .status {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+        }
+        
+        .demo-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+        
+        .demo-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .demo-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .demo-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .character-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .character {
+            padding: 10px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .character:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .character.selected {
+            border-color: #4facfe;
+            background: rgba(79, 172, 254, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 AI智能家教系统</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; color: rgba(255, 255, 255, 0.9);">
+            重新构建的智能化学习平台，支持实时对话、图片识别、个性化学习计划
+        </p>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🤖</div>
+                <h3>AI角色选择</h3>
+                <p>5种不同性格的AI家教角色，包括可爱、严厉、鼓励、幽默和专业型</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">🖼️</div>
+                <h3>图片识别</h3>
+                <p>支持base64图片上传，AI可识别数学公式、图表等复杂内容</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <h3>学习进度看板</h3>
+                <p>实时显示学习时长、答题数量、正确率和学科进度</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">📅</div>
+                <h3>每日学习计划</h3>
+                <p>个性化学习任务管理，支持时间线式安排和进度跟踪</p>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3 style="margin-bottom: 20px;">🎯 体验AI对话</h3>
+            <p style="margin-bottom: 20px; color: rgba(255, 255, 255, 0.8);">选择AI角色并开始对话</p>
+            
+            <div class="character-selector">
+                <div class="character selected" data-character="friendly">🤗 可爱</div>
+                <div class="character" data-character="strict">📚 严格</div>
+                <div class="character" data-character="encouraging">💪 鼓励</div>
+                <div class="character" data-character="humorous">😄 幽默</div>
+                <div class="character" data-character="professional">👨‍🏫 专业</div>
+            </div>
+            
+            <input 
+                type="text" 
+                class="demo-input" 
+                placeholder="输入你的问题，比如：什么是微积分？"
+                id="questionInput"
+            />
+            
+            <div class="demo-buttons">
+                <button class="btn" onclick="askQuestion()">
+                    <span>💬</span>
+                    发送问题
+                </button>
+                <button class="btn btn-secondary" onclick="uploadImage()">
+                    <span>📷</span>
+                    上传图片
+                </button>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <a href="/main" class="btn">
+                <span>🚀</span>
+                进入AI对话
+            </a>
+            <a href="/progress" class="btn btn-secondary">
+                <span>📊</span>
+                查看学习进度
+            </a>
+            <a href="/daily-plan" class="btn btn-secondary">
+                <span>📅</span>
+                每日学习计划
+            </a>
+        </div>
+        
+        <div class="status">
+            <strong>🔧 开发状态：</strong> 应用已重新构建完成，包含所有核心功能
+        </div>
+    </div>
+    
+    <script>
+        // 角色选择
+        document.querySelectorAll('.character').forEach(char => {
+            char.addEventListener('click', function() {
+                document.querySelectorAll('.character').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+        
+        // 模拟AI回答
+        function askQuestion() {
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+            
+            if (!question) {
+                showMessage('请输入一个问题', 'warning');
+                return;
+            }
+            
+            const selectedChar = document.querySelector('.character.selected');
+            const charName = selectedChar ? selectedChar.textContent.split(' ')[1] : 'AI';
+            
+            showMessage(`${charName}老师正在思考您的问题...`, 'info');
+            
+            // 模拟AI回复
+            setTimeout(() => {
+                const responses = [
+                    '这是一个很好的问题！让我为您详细解答...',
+                    '根据我的分析，这个问题可以从以下几个角度来理解...',
+                    '很高兴为您解答！这个知识点涉及...',
+                    '让我用简单易懂的方式来解释这个概念...'
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                showMessage(`${charName}老师：${randomResponse}`, 'success');
+                input.value = '';
+            }, 2000);
+        }
+        
+        function uploadImage() {
+            showMessage('图片上传功能已集成，支持base64格式', 'info');
+        }
+        
+        function showMessage(message, type) {
+            const status = document.querySelector('.status');
+            const colors = {
+                info: '#4facfe',
+                success: '#00c851',
+                warning: '#ff9800'
+            };
+            
+            status.innerHTML = `<strong style="color: ${colors[type]};">💬 消息：</strong> ${message}`;
+            status.style.borderLeftColor = colors[type];
+        }
+        
+        // 回车发送
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

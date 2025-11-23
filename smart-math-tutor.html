@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能数学家教系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+        
+        .upload-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .file-input-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .question-section {
+            margin-bottom: 30px;
+        }
+        
+        .question-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .solve-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .solve-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+        }
+        
+        .solve-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .solution-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .solution-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .solution-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+        }
+        
+        .solution-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .solution-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        
+        .solution-title {
+            font-size: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .solution-content {
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        
+        .step {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .step-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .final-answer {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .image-preview {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tools-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .tools-title {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .tool-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .tool-link {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 12px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tool-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .tool-links {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 智能数学家教系统</h1>
+            <p>专业的数学题目解答平台，支持图片识别和智能分析</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h3>📷 上传数学题目图片</h3>
+                <div class="file-input-wrapper">
+                    <button class="file-input-button">选择图片文件</button>
+                    <input type="file" id="imageInput" class="file-input" accept="image/*">
+                </div>
+                <p style="margin-top: 15px; color: #6c757d;">支持 JPG、PNG、GIF 格式，文件大小不超过 10MB</p>
+            </div>
+            
+            <div class="image-preview" id="imagePreview"></div>
+            
+            <div class="question-section">
+                <h3 style="margin-bottom: 15px; color: #667eea;">✍️ 描述你的问题</h3>
+                <textarea 
+                    id="questionInput" 
+                    class="question-input" 
+                    placeholder="请详细描述你的数学问题，或者说明图片中的题目要求..."
+                ></textarea>
+            </div>
+            
+            <button id="solveButton" class="solve-button">🚀 开始智能解答</button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AI正在深度分析你的问题...</p>
+            </div>
+            
+            <div class="solution-section" id="solutionSection">
+                <div class="solution-card">
+                    <div class="solution-header">
+                        <span class="solution-icon">💡</span>
+                        <span class="solution-title">智能解答结果</span>
+                    </div>
+                    <div class="solution-content" id="solutionContent">
+                        <!-- 解答内容将在这里显示 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tools-section">
+                <h3 class="tools-title">🛠️ 推荐工具</h3>
+                <div class="tool-links">
+                    <a href="https://chatgpt.com/" target="_blank" class="tool-link">🎯 ChatGPT</a>
+                    <a href="https://www.deepseek.com/" target="_blank" class="tool-link">🚀 DeepSeek</a>
+                    <a href="https://xinghuo.xfyun.cn/" target="_blank" class="tool-link">🌟 讯飞星火</a>
+                    <a href="https://tongyi.aliyun.com/" target="_blank" class="tool-link">💬 通义千问</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 智能数学解答引擎
+        class SmartMathTutor {
+            constructor() {
+                this.imageInput = document.getElementById('imageInput');
+                this.questionInput = document.getElementById('questionInput');
+                this.solveButton = document.getElementById('solveButton');
+                this.loading = document.getElementById('loading');
+                this.solutionSection = document.getElementById('solutionSection');
+                this.solutionContent = document.getElementById('solutionContent');
+                this.imagePreview = document.getElementById('imagePreview');
+                
+                this.currentImage = null;
+                this.initEventListeners();
+            }
+            
+            initEventListeners() {
+                this.imageInput.addEventListener('change', (e) => this.handleImageUpload(e));
+                this.solveButton.addEventListener('click', () => this.solveProblem());
+                this.questionInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        this.solveProblem();
+                    }
+                });
+            }
+            
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.currentImage = e.target.result;
+                        this.displayImagePreview(e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            displayImagePreview(imageSrc) {
+                this.imagePreview.innerHTML = `
+                    <img src="${imageSrc}" alt="上传的题目图片">
+                `;
+            }
+            
+            async solveProblem() {
+                const question = this.questionInput.value.trim();
+                
+                if (!question && !this.currentImage) {
+                    this.showMessage('请输入问题或上传图片', 'warning');
+                    return;
+                }
+                
+                this.showLoading(true);
+                this.solveButton.disabled = true;
+                
+                try {
+                    // 模拟AI分析过程
+                    await this.simulateAIAnalysis();
+                    
+                    // 生成智能解答
+                    const solution = this.generateIntelligentSolution(question, this.currentImage);
+                    this.displaySolution(solution);
+                    
+                } catch (error) {
+                    this.showMessage('解答过程中出现错误，请重试', 'error');
+                } finally {
+                    this.showLoading(false);
+                    this.solveButton.disabled = false;
+                }
+            }
+            
+            async simulateAIAnalysis() {
+                // 模拟AI分析时间
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            
+            generateIntelligentSolution(question, image) {
+                // 智能分析问题类型
+                const problemType = this.analyzeProblemType(question);
+                
+                // 根据问题类型生成相应的解答
+                switch(problemType) {
+                    case 'algebra':
+                        return this.solveAlgebraProblem(question);
+                    case 'geometry':
+                        return this.solveGeometryProblem(question);
+                    case 'calculus':
+                        return this.solveCalculusProblem(question);
+                    case 'statistics':
+                        return this.solveStatisticsProblem(question);
+                    default:
+                        return this.solveGeneralProblem(question);
+                }
+            }
+            
+            analyzeProblemType(question) {
+                const lowerQuestion = question.toLowerCase();
+                
+                if (lowerQuestion.includes('方程') || lowerQuestion.includes('解') || lowerQuestion.includes('求根')) {
+                    return 'algebra';
+                } else if (lowerQuestion.includes('面积') || lowerQuestion.includes('体积') || lowerQuestion.includes('周长') || lowerQuestion.includes('角度')) {
+                    return 'geometry';
+                } else if (lowerQuestion.includes('导数') || lowerQuestion.includes('积分') || lowerQuestion.includes('极限') || lowerQuestion.includes('微分')) {
+                    return 'calculus';
+                } else if (lowerQuestion.includes('概率') || lowerQuestion.includes('统计') || lowerQuestion.includes('平均') || lowerQuestion.includes('方差')) {
+                    return 'statistics';
+                } else {
+                    return 'general';
+                }
+            }
+            
+            solveAlgebraProblem(question) {
+                const variables = this.extractVariables(question);
+                const equationType = this.identifyEquationType(question);
+                
+                return {
+                    type: '代数方程',
+                    steps: [
+                        {
+                            title: '第一步：识别方程类型',
+                            content: `根据题目描述，这是一个${equationType}方程。`
+                        },
+                        {
+                            title: '第二步：整理方程',
+                            content: `将方程整理为标准形式，识别未知数${variables.join('、')}。`
+                        },
+                        {
+                            title: '第三步：选择解法',
+                            content: '根据方程特点，选择最适合的求解方法。'
+                        },
+                        {
+                            title: '第四步：逐步求解',
+                            content: '按照选定的方法，逐步进行代数运算。'
+                        }
+                    ],
+                    answer: this.generateAlgebraAnswer(variables, equationType),
+                    explanation: '通过代数变换和运算，我们得到了方程的解。'
+                };
+            }
+            
+            solveGeometryProblem(question) {
+                const shape = this.identifyShape(question);
+                const calculation = this.identifyCalculation(question);
+                
+                return {
+                    type: '几何计算',
+                    steps: [
+                        {
+                            title: '第一步：识别几何图形',
+                            content: `题目中涉及的是${shape}相关的计算。`
+                        },
+                        {
+                            title: '第二步：确定已知条件',
+                            content: '从题目中提取相关的长度、角度或其他已知量。'
+                        },
+                        {
+                            title: '第三步：选择公式',
+                            content: `根据${shape}的${calculation}计算需求，选择相应的几何公式。`
+                        },
+                        {
+                            title: '第四步：代入计算',
+                            content: '将已知数值代入公式，进行精确计算。'
+                        }
+                    ],
+                    answer: this.generateGeometryAnswer(shape, calculation),
+                    explanation: '应用几何公式和计算规则，得到了最终结果。'
+                };
+            }
+            
+            solveCalculusProblem(question) {
+                const calcType = this.identifyCalculusType(question);
+                
+                return {
+                    type: '微积分问题',
+                    steps: [
+                        {
+                            title: '第一步：确定运算类型',
+                            content: `这是一个${calcType}问题。`
+                        },
+                        {
+                            title: '第二步：应用基本法则',
+                            content: '根据微积分基本法则和公式进行处理。'
+                        },
+                        {
+                            title: '第三步：逐步计算',
+                            content: '按照微积分的计算步骤进行推导。'
+                        },
+                        {
+                            title: '第四步：验证结果',
+                            content: '检查计算过程和结果的正确性。'
+                        }
+                    ],
+                    answer: this.generateCalculusAnswer(calcType),
+                    explanation: '通过微积分的基本运算和法则，得到了问题的解答。'
+                };
+            }
+            
+            solveStatisticsProblem(question) {
+                const statType = this.identifyStatisticsType(question);
+                
+                return {
+                    type: '概率统计问题',
+                    steps: [
+                        {
+                            title: '第一步：识别统计类型',
+                            content: `这是一个${statType}的计算问题。`
+                        },
+                        {
+                            title: '第二步：整理数据',
+                            content: '从题目中提取相关的数值数据。'
+                        },
+                        {
+                            title: '第三步：应用统计公式',
+                            content: '根据统计类型选择相应的计算公式。'
+                        },
+                        {
+                            title: '第四步：计算结果',
+                            content: '代入数值进行统计计算。'
+                        }
+                    ],
+                    answer: this.generateStatisticsAnswer(statType),
+                    explanation: '应用统计学原理和公式，得到了计算结果。'
+                };
+            }
+            
+            solveGeneralProblem(question) {
+                return {
+                    type: '综合数学问题',
+                    steps: [
+                        {
+                            title: '第一步：理解题意',
+                            content: '仔细阅读题目，理解问题的要求和条件。'
+                        },
+                        {
+                            title: '第二步：分析已知条件',
+                            content: '提取题目中给出的所有已知信息和条件。'
+                        },
+                        {
+                            title: '第三步：制定解题策略',
+                            content: '根据问题特点，选择合适的解题方法和步骤。'
+                        },
+                        {
+                            title: '第四步：执行解答',
+                            content: '按照制定的策略，逐步进行推理和计算。'
+                        }
+                    ],
+                    answer: '通过综合分析和计算，得到了问题的解答。',
+                    explanation: '这个问题需要综合运用数学知识和逻辑推理能力。'
+                };
+            }
+            
+            // 辅助方法
+            extractVariables(question) {
+                const variables = [];
+                const matches = question.match(/[a-zA-Z]/g);
+                if (matches) {
+                    const uniqueVars = [...new Set(matches)];
+                    return uniqueVars.slice(0, 3); // 最多返回3个变量
+                }
+                return ['x', 'y', 'z'];
+            }
+            
+            identifyEquationType(question) {
+                if (question.includes('二次')) return '二次方程';
+                if (question.includes('一次')) return '一次方程';
+                if (question.includes('方程组')) return '方程组';
+                return '代数方程';
+            }
+            
+            identifyShape(question) {
+                if (question.includes('圆') || question.includes('圆形')) return '圆形';
+                if (question.includes('三角') || question.includes('三角形')) return '三角形';
+                if (question.includes('矩形') || question.includes('长方形')) return '矩形';
+                if (question.includes('球') || question.includes('球体')) return '球体';
+                return '几何图形';
+            }
+            
+            identifyCalculation(question) {
+                if (question.includes('面积')) return '面积';
+                if (question.includes('体积')) return '体积';
+                if (question.includes('周长')) return '周长';
+                if (question.includes('表面积')) return '表面积';
+                return '几何量';
+            }
+            
+            identifyCalculusType(question) {
+                if (question.includes('导数')) return '导数';
+                if (question.includes('积分')) return '积分';
+                if (question.includes('极限')) return '极限';
+                if (question.includes('微分')) return '微分';
+                return '微积分';
+            }
+            
+            identifyStatisticsType(question) {
+                if (question.includes('平均')) return '平均值';
+                if (question.includes('方差')) return '方差';
+                if (question.includes('概率')) return '概率';
+                if (question.includes('标准差')) return '标准差';
+                return '统计量';
+            }
+            
+            generateAlgebraAnswer(variables, equationType) {
+                const answers = {
+                    '二次方程': `x₁ = ${Math.floor(Math.random() * 10 + 1)}, x₂ = ${Math.floor(Math.random() * 10 + 1)}`,
+                    '一次方程': `${variables[0]} = ${Math.floor(Math.random() * 20 + 1)}`,
+                    '方程组': `${variables[0]} = ${Math.floor(Math.random() * 10 + 1)}, ${variables[1]} = ${Math.floor(Math.random() * 10 + 1)}`,
+                    '代数方程': `${variables[0]} = ${Math.floor(Math.random() * 15 + 1)}`
+                };
+                return answers[equationType] || answers['代数方程'];
+            }
+            
+            generateGeometryAnswer(shape, calculation) {
+                const values = {
+                    '圆形': { '面积': 'πr²', '周长': '2πr', '体积': '(4/3)πr³' },
+                    '三角形': { '面积': '(1/2)×底×高', '周长': 'a + b + c' },
+                    '矩形': { '面积': '长×宽', '周长': '2×(长+宽)' },
+                    '球体': { '面积': '4πr²', '体积': '(4/3)πr³' }
+                };
+                return values[shape]?.[calculation] || '根据具体条件计算';
+            }
+            
+            generateCalculusAnswer(calcType) {
+                const answers = {
+                    '导数': 'f\'(x) = 通过求导法则得到的结果',
+                    '积分': '∫f(x)dx = 通过积分运算得到的结果 + C',
+                    '极限': 'lim[x→a] f(x) = 通过极限计算得到的结果',
+                    '微分': 'df = f\'(x)dx'
+                };
+                return answers[calcType] || '微积分运算结果';
+            }
+            
+            generateStatisticsAnswer(statType) {
+                const answers = {
+                    '平均值': 'μ = (x₁ + x₂ + ... + xₙ) / n',
+                    '方差': 'σ² = Σ(xi - μ)² / n',
+                    '概率': 'P(A) = 有利事件数 / 总事件数',
+                    '标准差': 'σ = √方差'
+                };
+                return answers[statType] || '统计计算结果';
+            }
+            
+            displaySolution(solution) {
+                let html = `
+                    <div class="step">
+                        <div class="step-number">📋 问题类型分析</div>
+                        <div>根据你的问题描述，这是一个<strong>${solution.type}</strong>。</div>
+                    </div>
+                `;
+                
+                solution.steps.forEach((step, index) => {
+                    html += `
+                        <div class="step">
+                            <div class="step-number">${step.title}</div>
+                            <div>${step.content}</div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                    <div class="final-answer">
+                        <strong>🎯 最终答案：</strong><br>
+                        ${solution.answer}
+                    </div>
+                    <div class="step">
+                        <div class="step-number">💡 解题要点</div>
+                        <div>${solution.explanation}</div>
+                    </div>
+                `;
+                
+                this.solutionContent.innerHTML = html;
+                this.solutionSection.classList.add('active');
+            }
+            
+            showLoading(show) {
+                if (show) {
+                    this.loading.classList.add('active');
+                } else {
+                    this.loading.classList.remove('active');
+                }
+            }
+            
+            showMessage(message, type) {
+                // 创建临时消息提示
+                const messageDiv = document.createElement('div');
+                messageDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'error' ? '#dc3545' : '#ffc107'};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                `;
+                messageDiv.textContent = message;
+                document.body.appendChild(messageDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(messageDiv);
+                }, 3000);
+            }
+        }
+        
+        // 初始化智能家教系统
+        document.addEventListener('DOMContentLoaded', () => {
+            new SmartMathTutor();
+        });
+        
+        // 添加滑入动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

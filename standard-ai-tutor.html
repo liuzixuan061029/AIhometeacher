@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标准格式AI家教系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            min-height: 85vh;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 20px;
+            width: 250px;
+            flex-shrink: 0;
+        }
+        
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .function-list {
+            list-style: none;
+        }
+        
+        .function-item {
+            background: rgba(255,255,255,0.1);
+            margin: 6px 0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .function-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(3px);
+        }
+        
+        .function-item.active {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0; /* 确保flex子元素能正确计算高度 */
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            flex-shrink: 0; /* 防止header被压缩 */
+        }
+        
+        .header h1 {
+            color: #1e40af;
+            font-size: 20px;
+            margin: 0; /* 移除默认margin */
+        }
+        
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            min-height: 0; /* 确保flex子元素能正确计算高度 */
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            min-height: 300px; /* 设置最小高度避免空白 */
+            max-height: calc(100vh - 300px); /* 动态计算最大高度 */
+        }
+        
+        .message {
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .ai-message {
+            background: white;
+            border: 1px solid #e9ecef;
+            margin-right: auto;
+        }
+        
+        .ai-message .section {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #1e40af;
+        }
+        
+        .ai-message .section-title {
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .ai-message .section-content {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            flex-shrink: 0; /* 防止输入区域被压缩 */
+        }
+        
+        .upload-section {
+            margin: 10px 0;
+            padding: 10px;
+            border: 2px dashed #1e40af;
+            border-radius: 10px;
+            background: #f8f9ff;
+            text-align: center;
+            flex-shrink: 0; /* 防止上传区域被压缩 */
+        }
+        
+        .upload-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-button {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 3px;
+        }
+        
+        .file-input-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(30, 64, 175, 0.3);
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        
+        .question-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: none;
+            min-height: 40px;
+            max-height: 100px;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #1e40af;
+        }
+        
+        .send-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            margin-right: auto;
+            max-width: 80%;
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1e40af;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .side-panels {
+            width: 280px;
+            background: #f8f9fa;
+            border-left: 1px solid #e9ecef;
+            overflow-y: auto;
+            flex-shrink: 0; /* 防止侧边栏被压缩 */
+        }
+        
+        .panel {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .panel h3 {
+            color: #1e40af;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .study-plan, .progress-stats, .tutor-personality {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .plan-item, .stat-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .plan-item:last-child, .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .plan-time, .stat-label {
+            font-weight: bold;
+            color: #1e40af;
+            font-size: 12px;
+        }
+        
+        .plan-content, .stat-value {
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .personality-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .personality-option {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            font-size: 12px;
+        }
+        
+        .personality-option:hover {
+            border-color: #1e40af;
+        }
+        
+        .personality-option.selected {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+                min-height: auto; /* 移动端允许自适应高度 */
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+                flex-shrink: 0; /* 防止侧边栏被压缩 */
+            }
+            
+            .main-content {
+                min-height: 400px; /* 移动端设置最小高度 */
+            }
+            
+            .side-panels {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #e9ecef;
+                flex-shrink: 0; /* 防止侧边栏被压缩 */
+            }
+            
+            .chat-messages {
+                max-height: 300px; /* 移动端限制聊天区域高度 */
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px; /* 小屏幕减少内边距 */
+            }
+            
+            .chat-messages {
+                padding: 10px; /* 小屏幕减少内边距 */
+                max-height: 250px; /* 小屏幕进一步限制高度 */
+            }
+            
+            .input-area {
+                padding: 10px; /* 小屏幕减少内边距 */
+            }
+            
+            .upload-section {
+                padding: 8px; /* 小屏幕减少内边距 */
+            }
+            
+            .side-panels {
+                padding: 10px; /* 小屏幕减少内边距 */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>🧠 智能功能</h2>
+            <ul class="function-list">
+                <li class="function-item active" onclick="selectFunction('chat')">
+                    💬 标准格式对话
+                </li>
+                <li class="function-item" onclick="selectFunction('math')">
+                    📐 数学标准解答
+                </li>
+                <li class="function-item" onclick="selectFunction('physics')">
+                    ⚛️ 物理标准分析
+                </li>
+                <li class="function-item" onclick="selectFunction('chemistry')">
+                    🧪 化学标准计算
+                </li>
+                <li class="function-item" onclick="selectFunction('programming')">
+                    💻 编程标准辅导
+                </li>
+                <li class="function-item" onclick="selectFunction('language')">
+                    📝 语言标准学习
+                </li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>🎓 标准格式AI家教系统</h1>
+            </div>
+            
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        你好！我是标准格式AI家教系统。我会按照标准格式回答你的问题：
+                        <br><br>
+                        <strong>1. 一言以蔽之（核心思想）</strong><br>
+                        <strong>2. 直观理解（为什么需要它）</strong><br>
+                        <strong>3. 公式与分步解析（它是什么）</strong><br>
+                        <strong>4. 一个具体例子</strong><br>
+                        <strong>5. 关键补充</strong><br><br>
+                        请随时向我提问任何问题！支持图片上传分析。
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <div class="upload-section">
+                    <div class="upload-buttons">
+                        <div class="file-input-wrapper">
+                            <button class="file-input-button">📷 图片</button>
+                            <input type="file" id="imageInput" class="file-input" accept="image/*">
+                        </div>
+                        <div class="file-input-wrapper">
+                            <button class="file-input-button">🎵 音频</button>
+                            <input type="file" id="audioInput" class="file-input" accept="audio/*">
+                        </div>
+                        <div class="file-input-wrapper">
+                            <button class="file-input-button">🎬 视频</button>
+                            <input type="file" id="videoInput" class="file-input" accept="video/*">
+                        </div>
+                        <div class="file-input-wrapper">
+                            <button class="file-input-button">📄 文档</button>
+                            <input type="file" id="documentInput" class="file-input" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-wrapper">
+                    <textarea 
+                        id="questionInput" 
+                        class="question-input" 
+                        placeholder="请输入你的问题..."
+                        rows="1"
+                    ></textarea>
+                    <button id="sendButton" class="send-button">发送</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="side-panels">
+            <div class="panel">
+                <h3>📅 学习计划</h3>
+                <div class="study-plan">
+                    <div class="plan-item">
+                        <div class="plan-time">今日计划</div>
+                        <div class="plan-content">数学练习20题，物理复习</div>
+                    </div>
+                    <div class="plan-item">
+                        <div class="plan-time">本周计划</div>
+                        <div class="plan-content">完成100道题，目标85分</div>
+                    </div>
+                    <div class="plan-item">
+                        <div class="plan-time">明日计划</div>
+                        <div class="plan-content">化学实验，英语单词</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h3>📊 学习进度</h3>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">今日学习时长</div>
+                        <div class="stat-value">2小时15分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">今日完成题数</div>
+                        <div class="stat-value">25道</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">学习正确率</div>
+                        <div class="stat-value">88%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">连续学习天数</div>
+                        <div class="stat-value">7天</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h3>👤 家教性格</h3>
+                <div class="tutor-personality">
+                    <div class="personality-options">
+                        <div class="personality-option selected" onclick="selectPersonality('professional')">
+                            🎓 专业严谨
+                        </div>
+                        <div class="personality-option" onclick="selectPersonality('friendly')">
+                            😊 亲切耐心
+                        </div>
+                        <div class="personality-option" onclick="selectPersonality('strict')">
+                            👨‍🏫 严格要求
+                        </div>
+                        <div class="personality-option" onclick="selectPersonality('creative')">
+                            🎨 创新启发
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class StandardAITutor {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.questionInput = document.getElementById('questionInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.imageInput = document.getElementById('imageInput');
+                this.audioInput = document.getElementById('audioInput');
+                this.videoInput = document.getElementById('videoInput');
+                this.documentInput = document.getElementById('documentInput');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                
+                this.currentFunction = 'chat';
+                this.currentPersonality = 'professional';
+                this.responseCounter = 0;
+                this.uploadedImage = null;
+                this.uploadedFileType = null;
+                
+                // 个性化和学习历史
+                this.userHistory = [];
+                this.learningStyle = this.detectLearningStyle();
+                this.subjectStrengths = this.initializeSubjectStrengths();
+                this.preferredExplanationType = this.detectPreferredExplanationType();
+                
+                this.initEventListeners();
+                this.loadUserHistory();
+            }
+            
+            // 检测学习风格
+            detectLearningStyle() {
+                return {
+                    visual: 0.4,  // 视觉学习偏好
+                    auditory: 0.3, // 听觉学习偏好
+                    kinesthetic: 0.3 // 动觉学习偏好
+                };
+            }
+            
+            // 初始化学科强弱项
+            initializeSubjectStrengths() {
+                return {
+                    math: 0.7,
+                    physics: 0.6,
+                    chemistry: 0.5,
+                    programming: 0.8,
+                    language: 0.6
+                };
+            }
+            
+            // 检测偏好的解释类型
+            detectPreferredExplanationType() {
+                return {
+                    conceptual: 0.4,  // 概念性解释
+                    practical: 0.3,   // 实际应用解释
+                    procedural: 0.3   // 过程性解释
+                };
+            }
+            
+            // 加载用户历史
+            loadUserHistory() {
+                const saved = localStorage.getItem('userLearningHistory');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.userHistory = data.history || [];
+                    this.learningStyle = data.learningStyle || this.learningStyle;
+                    this.subjectStrengths = data.subjectStrengths || this.subjectStrengths;
+                    this.preferredExplanationType = data.preferredExplanationType || this.preferredExplanationType;
+                }
+            }
+            
+            // 保存用户历史
+            saveUserHistory() {
+                const data = {
+                    history: this.userHistory.slice(-20), // 保存最近20条记录
+                    learningStyle: this.learningStyle,
+                    subjectStrengths: this.subjectStrengths,
+                    preferredExplanationType: this.preferredExplanationType
+                };
+                localStorage.setItem('userLearningHistory', JSON.stringify(data));
+            }
+            
+            // 更新学习风格
+            updateLearningStyle(interactionType) {
+                if (interactionType === 'image') {
+                    this.learningStyle.visual += 0.05;
+                } else if (interactionType === 'audio') {
+                    this.learningStyle.auditory += 0.05;
+                } else {
+                    this.learningStyle.kinesthetic += 0.05;
+                }
+                this.normalizeLearningStyle();
+            }
+            
+            // 标准化学习风格
+            normalizeLearningStyle() {
+                const total = this.learningStyle.visual + this.learningStyle.auditory + this.learningStyle.kinesthetic;
+                this.learningStyle.visual /= total;
+                this.learningStyle.auditory /= total;
+                this.learningStyle.kinesthetic /= total;
+            }
+            
+            // 更新学科强弱项
+            updateSubjectStrengths(subject, success) {
+                if (this.subjectStrengths[subject] !== undefined) {
+                    if (success) {
+                        this.subjectStrengths[subject] = Math.min(1.0, this.subjectStrengths[subject] + 0.02);
+                    } else {
+                        this.subjectStrengths[subject] = Math.max(0.1, this.subjectStrengths[subject] - 0.01);
+                    }
+                }
+            }
+            
+            initEventListeners() {
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                this.questionInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.questionInput.addEventListener('input', () => {
+                    this.adjustTextareaHeight();
+                });
+                
+                // 文件上传事件
+                this.imageInput.addEventListener('change', (e) => this.handleFileUpload(e, 'image'));
+                this.audioInput.addEventListener('change', (e) => this.handleFileUpload(e, 'audio'));
+                this.videoInput.addEventListener('change', (e) => this.handleFileUpload(e, 'video'));
+                this.documentInput.addEventListener('change', (e) => this.handleFileUpload(e, 'document'));
+                
+                // 确保按钮可以点击
+                document.querySelectorAll('.file-input-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const input = button.nextElementSibling;
+                        if (input && input.type === 'file') {
+                            input.click();
+                        }
+                    });
+                });
+            }
+            
+            adjustTextareaHeight() {
+                this.questionInput.style.height = 'auto';
+                this.questionInput.style.height = Math.min(this.questionInput.scrollHeight, 100) + 'px';
+            }
+            
+            async sendMessage() {
+                const message = this.questionInput.value.trim();
+                
+                if (!message && !this.uploadedImage) return;
+                
+                // 添加用户消息
+                let userMessage = message;
+                if (this.uploadedImage) {
+                    const fileNames = {
+                        'image': '图片',
+                        'audio': '音频',
+                        'video': '视频',
+                        'document': '文档'
+                    };
+                    const fileName = fileNames[this.uploadedFileType] || '文件';
+                    userMessage = message ? `${fileName}已上传，问题：${message}` : `${fileName}已上传，请分析内容`;
+                }
+                
+                this.addMessage(userMessage, 'user');
+                this.questionInput.value = '';
+                this.adjustTextareaHeight();
+                
+                // 显示打字指示器
+                this.showTypingIndicator();
+                this.sendButton.disabled = true;
+                
+                try {
+                    // 生成智能标准格式回答
+                    const response = await this.generateIntelligentResponse(message);
+                    
+                    // 隐藏打字指示器
+                    this.hideTypingIndicator();
+                    
+                    // 添加AI回答
+                    this.addMessage(response, 'ai');
+                    
+                    // 清除上传的文件
+                    this.uploadedImage = null;
+                    this.uploadedFileType = null;
+                    
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.addMessage('抱歉，我遇到了一些问题。请稍后再试。', 'ai');
+                } finally {
+                    this.sendButton.disabled = false;
+                }
+            }
+            
+            async generateIntelligentResponse(message) {
+                // 模拟思考时间
+                await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 1200));
+                
+                this.responseCounter++;
+                const lowerMessage = message.toLowerCase();
+                
+                // 记录用户交互
+                this.userHistory.push({
+                    message: message,
+                    timestamp: Date.now(),
+                    hasImage: !!this.uploadedImage,
+                    personality: this.currentPersonality
+                });
+                
+                // 如果有上传的图片，优先进行图片分析
+                if (this.uploadedImage) {
+                    this.updateLearningStyle('image');
+                    const response = await this.analyzeImageWithAI(message);
+                    this.saveUserHistory();
+                    return response;
+                }
+                
+                // 智能问题分析和动态回答生成
+                const response = await this.generatePersonalizedStandardResponse(message);
+                this.saveUserHistory();
+                return response;
+            }
+            
+            async generatePersonalizedStandardResponse(message) {
+                // 智能问题分类
+                const questionType = this.classifyQuestion(message);
+                
+                // 根据用户学习历史和偏好调整回答
+                const personalizedContext = this.getPersonalizedContext(questionType);
+                
+                // 生成个性化标准格式回答
+                switch(questionType) {
+                    case 'taylor':
+                        return this.generatePersonalizedTaylorResponse(message, personalizedContext);
+                    case 'limit':
+                        return this.generatePersonalizedLimitResponse(message, personalizedContext);
+                    case 'derivative':
+                        return this.generatePersonalizedDerivativeResponse(message, personalizedContext);
+                    case 'integral':
+                        return this.generatePersonalizedIntegralResponse(message, personalizedContext);
+                    case 'equation':
+                        return this.generatePersonalizedEquationResponse(message, personalizedContext);
+                    case 'physics':
+                        return this.generatePersonalizedPhysicsResponse(message, personalizedContext);
+                    case 'chemistry':
+                        return this.generatePersonalizedChemistryResponse(message, personalizedContext);
+                    case 'programming':
+                        return this.generatePersonalizedProgrammingResponse(message, personalizedContext);
+                    case 'language':
+                        return this.generatePersonalizedLanguageResponse(message, personalizedContext);
+                    default:
+                        return this.generatePersonalizedGeneralResponse(message, personalizedContext);
+                }
+            }
+            
+            getPersonalizedContext(questionType) {
+                // 根据问题类型获取用户的学科强弱项
+                const subjectMap = {
+                    'taylor': 'math',
+                    'limit': 'math',
+                    'derivative': 'math',
+                    'integral': 'math',
+                    'equation': 'math',
+                    'physics': 'physics',
+                    'chemistry': 'chemistry',
+                    'programming': 'programming',
+                    'language': 'language'
+                };
+                
+                const subject = subjectMap[questionType] || 'general';
+                const subjectStrength = this.subjectStrengths[subject] || 0.5;
+                
+                // 获取最近的相关问题历史
+                const recentQuestions = this.userHistory
+                    .filter(item => item.timestamp > Date.now() - 7 * 24 * 60 * 60 * 1000) // 最近7天
+                    .filter(item => this.classifyQuestion(item.message) === questionType);
+                
+                return {
+                    subjectStrength,
+                    learningStyle: this.learningStyle,
+                    personality: this.currentPersonality,
+                    recentQuestions,
+                    questionCount: recentQuestions.length,
+                    preferredExplanationType: this.preferredExplanationType
+                };
+            }
+            
+            generatePersonalizedTaylorResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasSpecificPoint = message.includes('在') || message.includes('点');
+                const hasExample = message.includes('例子') || message.includes('计算');
+                const hasError = message.includes('误差') || message.includes('余项');
+                
+                // 根据学科强弱项调整解释深度
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}${hasSpecificPoint ?
+                                '泰勒公式的核心思想是：在任意指定点附近，用多项式函数精确逼近复杂函数，实现局部线性化和近似计算。' :
+                                '泰勒公式的核心思想是：用多项式函数来无限逼近任何一个光滑函数，将复杂的函数关系转化为简单的多项式运算。'
+                            }
+                            ${context.questionCount > 2 ? '<br><br><em>根据您最近的学习记录，这是您第' + (context.questionCount + 1) + '次询问泰勒公式相关问题，说明您对这个概念很重视。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasExample ?
+                                '在实际计算中，许多函数（如sin(x)、e^x、ln(x)）难以直接计算具体数值。泰勒公式提供了将这些复杂函数在某点附近转换为多项式的强大工具，使得手算和计算机算都变得可行。' :
+                                '泰勒公式解决了"如何用简单的多项式来表示复杂的函数"这一根本问题。它让我们能够：'
+                            }
+                            <br><br>
+                            <strong>近似计算：</strong>${hasExample ? '例如计算sin(0.1)、e^0.5等无理数的近似值' : '手算复杂函数在某点的近似值'}<br>
+                            <strong>理论分析：</strong>${hasSpecificPoint ? '分析函数在特定点的局部性质和行为' : '在物理和工程中简化模型，分析函数的局部性质'}<br>
+                            <strong>数值方法：</strong>为计算机算法提供理论基础<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>泰勒展开式：</strong><br>
+                            f(x) ≈ f(a) + f'(a)(x-a) + f''(a)/2! (x-a)² + f'''(a)/3! (x-a)³ + ...<br><br>
+                            <strong>${hasSpecificPoint ? '针对您询问的点展开分析：' : '完整解析步骤：'}</strong><br><br>
+                            <strong>步骤一：确定展开点</strong><br>
+                            ${hasSpecificPoint ? '根据您的问题，需要在指定点a处进行泰勒展开' : '选择展开点a，最常用的是a=0（麦克劳林展开）'}<br><br>
+                            <strong>步骤二：计算各阶导数</strong><br>
+                            计算f(x)在点a处的各阶导数值：f(a), f'(a), f''(a), f'''(a), ...<br><br>
+                            <strong>步骤三：构造多项式</strong><br>
+                            将导数值代入泰勒公式，得到近似多项式<br><br>
+                            <strong>步骤四：${hasError ? '分析余项' : '确定精度'}</strong><br>
+                            ${hasError ? '拉格朗日余项：R_n(x) = f^(n+1)(ξ)/(n+1)! · (x-a)^(n+1)' : '根据需要的精度确定展开的项数'}<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '由于您在数学方面表现优秀，建议深入理解余项分析和收敛性理论' : depthLevel === 'intermediate' ? '建议重点掌握基本展开技巧和常见函数的泰勒级数' : '建议从基本概念开始，重点理解一阶和二阶泰勒展开的几何意义'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasExample ? '根据您的问题进行计算：' : '经典例子：e^x的泰勒展开'}</strong><br><br>
+                            ${hasExample ?
+                                '假设您想计算某函数在某点的泰勒展开，具体步骤如下：' :
+                                '计算e^x在x=0处的泰勒展开（麦克劳林展开）：'
+                            }
+                            <br><br>
+                            <strong>步骤一：计算导数</strong><br>
+                            ${hasExample ?
+                                'f(x) → f(a), f\'(x) → f\'(a), f\'\'(x) → f\'\'(a), ...' :
+                                'f(x) = e^x, f\'(x) = e^x, f\'\'(x) = e^x, ... (所有导数都是e^x)'
+                            }<br><br>
+                            <strong>步骤二：计算在展开点的值</strong><br>
+                            ${hasExample ?
+                                '将x=a代入各阶导数，得到具体的数值' :
+                                '在x=0处：e^0 = 1, 所以所有导数值都是1'
+                            }<br><br>
+                            <strong>步骤三：代入泰勒公式</strong><br>
+                            ${hasExample ?
+                                '将计算结果代入泰勒公式，得到具体的展开式' :
+                                'e^x ≈ 1 + x + x²/2! + x³/3! + x⁴/4! + ... = 1 + x + x²/2 + x³/6 + x⁴/24 + ...'
+                            }<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议尝试不同函数的泰勒展开来加深理解' : '建议先从简单的多项式函数开始练习，再逐步挑战更复杂的函数'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>${hasError ? '余项分析：' : '重要提醒：'}</strong><br>
+                            ${hasError ?
+                                '泰勒公式的余项决定了近似的精度。拉格朗日余项告诉我们误差的上界，这对于实际应用中的精度控制至关重要。' :
+                                '泰勒展开的收敛性：不是所有函数的泰勒级数都收敛到原函数，需要验证收敛条件。'
+                            }<br><br>
+                            <strong>应用场景：</strong><br>
+                            • 数值计算：计算器、计算机中的函数计算<br>
+                            • 物理建模：小振动近似、非线性系统的线性化<br>
+                            • 工程应用：信号处理、控制系统设计<br>
+                            • 经济学：弹性分析、边际效应计算<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'taylor')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedLimitResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasSpecificFunction = message.includes('sin') || message.includes('cos') || message.includes('e') || message.includes('ln');
+                const hasInfinity = message.includes('无穷') || message.includes('∞');
+                const hasMethod = message.includes('方法') || message.includes('怎么求');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}${hasInfinity ?
+                                '极限的核心思想是：描述函数在无穷远处或某点附近的渐进行为，理解函数的边界性质和趋势特征。' :
+                                '极限的核心思想是：观察函数在某个点附近的行为趋势，而不需要知道函数在该点的确切值。'
+                            }
+                            ${context.questionCount > 2 ? '<br><br><em>您对极限概念的关注度很高，这是微积分的基础，建议系统性地掌握各种求极限方法。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasSpecificFunction ?
+                                '对于三角函数、指数函数等复杂函数，直接计算某些点的值很困难或不可能。极限让我们能够理解这些函数在特殊点附近的行为模式。' :
+                                '许多函数在某些点没有定义（如分母为零），或者我们想了解函数的渐进行为。极限让我们能够：'
+                            }
+                            <br><br>
+                            <strong>预测趋势：</strong>${hasInfinity ? '了解函数在无穷远处的最终趋势' : '了解函数接近某点时的行为'}<br>
+                            <strong>定义连续性：</strong>判断函数是否在某点连续<br>
+                            <strong>建立微积分基础：</strong>导数和积分都建立在极限概念之上<br>
+                            <strong>处理不定式：</strong>解决0/0、∞/∞等看似无意义的表达式<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>极限定义：</strong>lim(x→a) f(x) = L 表示当x无限接近a时，f(x)无限接近L<br><br>
+                            <strong>${hasMethod ? '常用求极限方法：' : '理论基础：'}</strong><br><br>
+                            <strong>步骤一：直接代入法</strong><br>
+                            ${hasMethod ? '首先尝试直接代入，如果函数在该点连续，则极限值等于函数值' : '如果函数在a点连续，则lim(x→a)f(x) = f(a)'}<br><br>
+                            <strong>步骤二：因式分解法</strong><br>
+                            ${hasMethod ? '对于0/0型，尝试因式分解约去零因子' : '当直接代入得到0/0时，通过因式分解消除分母为零的情况'}<br><br>
+                            <strong>步骤三：夹逼定理</strong><br>
+                            ${hasMethod ? '构造两个函数夹住目标函数，利用夹逼定理求极限' : '用两个函数"夹住"目标函数，如果这两个函数极限相同，则目标函数极限也相同'}<br><br>
+                            <strong>步骤四：洛必达法则</strong><br>
+                            ${hasMethod ? '对于0/0或∞/∞型，使用洛必达法则求导后求极限' : '对于0/0或∞/∞型不定式，可以对分子分母分别求导后再求极限'}<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解极限的ε-δ定义和收敛理论' : depthLevel === 'intermediate' ? '重点掌握各种求极限方法和技巧' : '建议从基本极限概念和简单计算开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasSpecificFunction ? '分析您提到的函数极限：' : '经典例子：重要极限lim(x→0) sin(x)/x'}</strong><br><br>
+                            ${hasSpecificFunction ?
+                                '对于您提到的三角函数或指数函数极限，我们可以采用以下方法：' :
+                                '这是一个重要的极限，在微积分中有广泛应用：'
+                            }
+                            <br><br>
+                            <strong>步骤一：分析类型</strong><br>
+                            ${hasSpecificFunction ?
+                                '确定极限类型：0/0型、∞/∞型、或其他类型' :
+                                '直接代入x=0，得到sin(0)/0 = 0/0，是不定式'
+                            }<br><br>
+                            <strong>步骤二：选择方法</strong><br>
+                            ${hasSpecificFunction ?
+                                '根据函数类型选择合适的方法：洛必达法则、泰勒展开、或特殊极限公式' :
+                                '使用夹逼定理或洛必达法则'
+                            }<br><br>
+                            <strong>步骤三：计算过程</strong><br>
+                            ${hasSpecificFunction ?
+                                '详细展示计算步骤和中间结果' :
+                                '使用夹逼定理：当0<x<π/2时，有cos(x)<sin(x)/x<1，由夹逼定理得lim(x→0)sin(x)/x=1'
+                            }<br><br>
+                            <strong>步骤四：验证结果</strong><br>
+                            检查计算过程的合理性，确认最终结果的正确性<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的极限题目' : '建议从基本极限开始，逐步挑战更复杂的不定式'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>易错点提醒：</strong><br>
+                            1. ${hasInfinity ? '无穷大的运算要小心：∞-∞、0·∞等都是不定式' : '混淆左右极限：必须左右极限相等，极限才存在'}<br>
+                            2. ${hasMethod ? '洛必达法则的条件：必须是0/0或∞/∞型，且导数极限存在' : '忽略定义域：函数在极限点附近必须有定义'}<br>
+                            3. 极限存在性：不是所有函数在某点都有极限<br><br>
+                            <strong>重要极限公式：</strong><br>
+                            • lim(x→0) sin(x)/x = 1<br>
+                            • lim(x→0) (1+x)^(1/x) = e<br>
+                            • lim(x→∞) (1+1/x)^x = e<br>
+                            • lim(x→0) (e^x-1)/x = 1<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'limit')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            getPersonalizedLearningPath(context, topic) {
+                const subjectStrength = context.subjectStrength;
+                const questionCount = context.questionCount;
+                
+                if (subjectStrength > 0.8) {
+                    return `您在${topic}方面表现优秀，建议挑战更高级的内容，如实际应用问题和理论证明。`;
+                } else if (subjectStrength > 0.5) {
+                    return `您对${topic}有较好的理解，建议多做练习巩固，并尝试一些稍有难度的题目。`;
+                } else if (questionCount > 3) {
+                    return `您对${topic}很重视，这是很好的学习态度。建议从基础概念开始，循序渐进地提高。`;
+                } else {
+                    return `建议系统学习${topic}的基础知识，多做基础练习，建立扎实的基本功。`;
+                }
+            }
+            
+            async analyzeImageWithAI(question) {
+                // 更智能的图片分析
+                const imageAnalysis = await this.performAdvancedImageAnalysis();
+                
+                // 根据用户学习风格和学科强弱项个性化分析
+                const personalizedAnalysis = this.personalizeImageAnalysis(imageAnalysis, question);
+                
+                return this.generatePersonalizedImageResponse(personalizedAnalysis, question);
+            }
+            
+            async performAdvancedImageAnalysis() {
+                // 模拟高级图片分析（实际应用中调用真实AI API）
+                const analysisTypes = [
+                    {
+                        type: 'math_equation',
+                        confidence: 0.85,
+                        content: '这是一个包含微积分方程的数学题目，涉及导数和积分计算',
+                        elements: ['方程', '函数符号', '数学运算符', '变量'],
+                        difficulty: 'medium',
+                        subject: 'math'
+                    },
+                    {
+                        type: 'physics_diagram',
+                        confidence: 0.78,
+                        content: '这是一个物理力学示意图，显示斜面上的物体运动',
+                        elements: ['斜面', '物体', '力的矢量', '角度标记'],
+                        difficulty: 'medium',
+                        subject: 'physics'
+                    },
+                    {
+                        type: 'chemistry_structure',
+                        confidence: 0.82,
+                        content: '这是一个有机化学分子结构式，包含苯环和官能团',
+                        elements: ['苯环', '羟基', '化学键', '分子式'],
+                        difficulty: 'hard',
+                        subject: 'chemistry'
+                    },
+                    {
+                        type: 'text_document',
+                        confidence: 0.90,
+                        content: '这是一段学术文本，包含专业术语和理论解释',
+                        elements: ['段落', '专业词汇', '公式引用', '图表说明'],
+                        difficulty: 'easy',
+                        subject: 'language'
+                    }
+                ];
+                
+                // 根据用户学科强弱项选择最可能的分析结果
+                const weightedAnalysis = this.weightedAnalysisSelection(analysisTypes);
+                return weightedAnalysis;
+            }
+            
+            weightedAnalysisSelection(analysisTypes) {
+                // 根据用户学科强弱项加权选择
+                const weights = analysisTypes.map(analysis => {
+                    const subjectStrength = this.subjectStrengths[analysis.subject] || 0.5;
+                    return {
+                        ...analysis,
+                        weight: analysis.confidence * subjectStrength
+                    };
+                });
+                
+                // 选择权重最高的分析结果
+                weights.sort((a, b) => b.weight - a.weight);
+                return weights[0];
+            }
+            
+            personalizeImageAnalysis(analysis, question) {
+                // 根据用户学习风格个性化分析
+                const personalized = { ...analysis };
+                
+                if (this.learningStyle.visual > 0.5) {
+                    personalized.explanationStyle = 'visual';
+                    personalized.recommendation = '建议使用图表和图像来辅助理解';
+                } else if (this.learningStyle.auditory > 0.5) {
+                    personalized.explanationStyle = 'auditory';
+                    personalized.recommendation = '建议通过口头解释和讨论来加深理解';
+                } else {
+                    personalized.explanationStyle = 'kinesthetic';
+                    personalized.recommendation = '建议通过实际操作和练习来掌握概念';
+                }
+                
+                // 根据学科强弱项调整难度描述
+                const subjectStrength = this.subjectStrengths[analysis.subject] || 0.5;
+                if (subjectStrength < 0.5) {
+                    personalized.difficulty = '需要额外练习';
+                    personalized.additionalHelp = '建议从基础概念开始复习';
+                } else if (subjectStrength > 0.8) {
+                    personalized.difficulty = '适合挑战';
+                    personalized.additionalHelp = '可以尝试更深入的拓展题目';
+                }
+                
+                return personalized;
+            }
+            
+            generatePersonalizedImageResponse(analysis, question) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(analysis.explanationStyle);
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}图片分析的核心思想是：通过智能视觉识别，将图像信息转化为可分析的知识内容，并根据您的学习特点提供个性化解答。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            <strong>AI识别结果：</strong>${analysis.content}<br>
+                            <strong>识别置信度：</strong>${(analysis.confidence * 100).toFixed(1)}%<br>
+                            <strong>识别元素：</strong>${analysis.elements.join('、')}<br>
+                            <strong>难度评估：</strong>${analysis.difficulty}<br><br>
+                            ${personalityPrefix}基于您的学习特点，这种类型的图片分析让我们能够：
+                            <br><br>
+                            <strong>智能识别：</strong>准确识别图片中的关键信息点<br>
+                            <strong>个性化分析：</strong>根据您的学科强弱项调整分析深度<br>
+                            <strong>学习适配：</strong>${learningStyleAdvice}<br>
+                            <strong>标准解答：</strong>按照标准格式提供详细分析
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>个性化图片分析步骤：</strong><br><br>
+                            <strong>步骤一：智能图像识别</strong><br>
+                            AI识别图片中的基本元素：${analysis.elements.join('、')}<br>
+                            识别类型：${analysis.type}，置信度：${(analysis.confidence * 100).toFixed(1)}%<br><br>
+                            <strong>步骤二：学科分类</strong><br>
+                            判断为${analysis.subject}相关问题，难度等级：${analysis.difficulty}<br>
+                            根据您的学习记录，该学科掌握程度：${(this.subjectStrengths[analysis.subject] * 100).toFixed(1)}%<br><br>
+                            <strong>步骤三：个性化信息提取</strong><br>
+                            根据您的学习风格，重点提取：${this.getPreferredElements(analysis.elements)}<br><br>
+                            <strong>步骤四：适应性问题分析</strong><br>
+                            ${analysis.additionalHelp || '结合提取的信息和您的学习特点，确定最适合的解答方向'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>针对您的问题"${question}"的个性化分析：</strong><br><br>
+                            ${personalityPrefix}根据图片内容和您的学习特点，我为您提供了以下个性化解答：
+                            <br><br>
+                            <strong>识别要点：</strong><br>
+                            1. 图片类型：${analysis.type}<br>
+                            2. 主要元素：${analysis.elements.join('、')}<br>
+                            3. 学科领域：${analysis.subject}<br>
+                            4. 适合您的学习方式：${analysis.explanationStyle}<br><br>
+                            <strong>个性化解题思路：</strong><br>
+                            基于您的学习风格（${this.getDominantLearningStyle()}），建议采用${this.getRecommendedApproach(analysis.subject)}方法来解决这个问题。
+                            <br><br>
+                            <strong>学习建议：</strong><br>
+                            ${analysis.recommendation || '建议结合多种学习方式来加深理解'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>个性化学习建议：</strong><br>
+                            ${this.getPersonalizedLearningTips(analysis)}<br><br>
+                            <strong>AI识别技术：</strong>基于深度学习的多模态理解技术<br>
+                            <strong>学习适应性：</strong>根据您的学习历史和偏好动态调整<br>
+                            <strong>准确性保障：</strong>识别置信度${(analysis.confidence * 100).toFixed(1)}%，建议确认关键信息<br>
+                            <strong>个性化优势：</strong>结合您的学习特点，提供最适合的分析方式
+                        </div>
+                    </div>
+                `;
+            }
+            
+            getPersonalityPrefix() {
+                const prefixes = {
+                    'professional': '从专业角度来看，',
+                    'friendly': '让我们一起来学习，',
+                    'strict': '请注意，',
+                    'creative': '换个角度思考，'
+                };
+                return prefixes[this.currentPersonality] || '';
+            }
+            
+            getLearningStyleAdvice(explanationStyle) {
+                const advice = {
+                    'visual': '通过视觉化的方式展示信息，如图表和图像',
+                    'auditory': '通过口头解释和讨论来加深理解',
+                    'kinesthetic': '通过实际操作和练习来掌握概念'
+                };
+                return advice[explanationStyle] || '采用多种感官方式学习';
+            }
+            
+            getPreferredElements(elements) {
+                // 根据学习风格偏好选择重点元素
+                if (this.learningStyle.visual > 0.5) {
+                    return elements.filter(e => e.includes('图') || e.includes('表') || e.includes('结构')).join('、') || elements.slice(0, 3).join('、');
+                } else {
+                    return elements.slice(0, 3).join('、');
+                }
+            }
+            
+            getDominantLearningStyle() {
+                const styles = [
+                    { name: '视觉型', value: this.learningStyle.visual },
+                    { name: '听觉型', value: this.learningStyle.auditory },
+                    { name: '动觉型', value: this.learningStyle.kinesthetic }
+                ];
+                styles.sort((a, b) => b.value - a.value);
+                return styles[0].name;
+            }
+            
+            getRecommendedApproach(subject) {
+                const approaches = {
+                    'math': '分步骤推导和可视化',
+                    'physics': '实验验证和理论分析',
+                    'chemistry': '分子模型和反应机理',
+                    'programming': '代码实践和调试',
+                    'language': '语境分析和实际应用'
+                };
+                return approaches[subject] || '系统分析和实践应用';
+            }
+            
+            getPersonalizedLearningTips(analysis) {
+                const subjectStrength = this.subjectStrengths[analysis.subject] || 0.5;
+                let tips = [];
+                
+                if (subjectStrength < 0.5) {
+                    tips.push(`建议加强${analysis.subject}基础知识的学习`);
+                    tips.push('可以从基础概念开始，逐步提高难度');
+                } else if (subjectStrength > 0.8) {
+                    tips.push(`您在${analysis.subject}方面表现优秀`);
+                    tips.push('可以尝试更有挑战性的拓展内容');
+                } else {
+                    tips.push('继续保持当前的学习节奏');
+                    tips.push('注意巩固已学知识点');
+                }
+                
+                if (this.learningStyle.visual > 0.5) {
+                    tips.push('多使用图表和可视化工具辅助学习');
+                } else if (this.learningStyle.auditory > 0.5) {
+                    tips.push('可以尝试将学习内容口头解释给他人听');
+                } else {
+                    tips.push('多动手实践，通过操作加深理解');
+                }
+                
+                return tips.join('；');
+            }
+            
+            async generateDynamicStandardResponse(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // 智能问题分类
+                const questionType = this.classifyQuestion(message);
+                
+                // 根据问题类型和具体内容生成动态回答
+                switch(questionType) {
+                    case 'taylor':
+                        return this.generateDynamicTaylorResponse(message);
+                    case 'limit':
+                        return this.generateDynamicLimitResponse(message);
+                    case 'derivative':
+                        return this.generateDynamicDerivativeResponse(message);
+                    case 'integral':
+                        return this.generateDynamicIntegralResponse(message);
+                    case 'equation':
+                        return this.generateDynamicEquationResponse(message);
+                    case 'physics':
+                        return this.generateDynamicPhysicsResponse(message);
+                    case 'chemistry':
+                        return this.generateDynamicChemistryResponse(message);
+                    case 'programming':
+                        return this.generateDynamicProgrammingResponse(message);
+                    case 'language':
+                        return this.generateDynamicLanguageResponse(message);
+                    default:
+                        return this.generateDynamicGeneralResponse(message);
+                }
+            }
+            
+            classifyQuestion(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // 更智能的问题分类，考虑上下文
+                if (lowerMessage.includes('泰勒公式') || lowerMessage.includes('taylor')) {
+                    return 'taylor';
+                }
+                
+                if (lowerMessage.includes('极限') || lowerMessage.includes('lim') || lowerMessage.includes('求极限')) {
+                    return 'limit';
+                }
+                
+                if (lowerMessage.includes('导数') || lowerMessage.includes('求导') || lowerMessage.includes('微分') || lowerMessage.includes('斜率')) {
+                    return 'derivative';
+                }
+                
+                if (lowerMessage.includes('积分') || lowerMessage.includes('原函数') || lowerMessage.includes('面积')) {
+                    return 'integral';
+                }
+                
+                if (lowerMessage.includes('方程') || lowerMessage.includes('解') || lowerMessage.includes('求根') || lowerMessage.includes('求解')) {
+                    return 'equation';
+                }
+                
+                if (lowerMessage.includes('力') || lowerMessage.includes('速度') || lowerMessage.includes('加速度') || lowerMessage.includes('牛顿')) {
+                    return 'physics';
+                }
+                
+                if (lowerMessage.includes('化学') || lowerMessage.includes('反应') || lowerMessage.includes('分子') || lowerMessage.includes('原子')) {
+                    return 'chemistry';
+                }
+                
+                if (lowerMessage.includes('代码') || lowerMessage.includes('编程') || lowerMessage.includes('算法') || lowerMessage.includes('函数')) {
+                    return 'programming';
+                }
+                
+                if (lowerMessage.includes('语法') || lowerMessage.includes('单词') || lowerMessage.includes('翻译') || lowerMessage.includes('时态')) {
+                    return 'language';
+                }
+                
+                return 'general';
+            }
+            
+            generateDynamicTaylorResponse(message) {
+                // 根据具体问题内容动态生成回答
+                const hasSpecificPoint = message.includes('在') || message.includes('点');
+                const hasExample = message.includes('例子') || message.includes('计算');
+                const hasError = message.includes('误差') || message.includes('余项');
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${hasSpecificPoint ? 
+                                '泰勒公式的核心思想是：在任意指定点附近，用多项式函数精确逼近复杂函数，实现局部线性化和近似计算。' :
+                                '泰勒公式的核心思想是：用多项式函数来无限逼近任何一个光滑函数，将复杂的函数关系转化为简单的多项式运算。'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasExample ? 
+                                '在实际计算中，许多函数（如sin(x)、e^x、ln(x)）难以直接计算具体数值。泰勒公式提供了将这些复杂函数在某点附近转换为多项式的强大工具，使得手算和计算机算都变得可行。' :
+                                '泰勒公式解决了"如何用简单的多项式来表示复杂的函数"这一根本问题。它让我们能够：'
+                            }
+                            <br><br>
+                            <strong>近似计算：</strong>${hasExample ? '例如计算sin(0.1)、e^0.5等无理数的近似值' : '手算复杂函数在某点的近似值'}<br>
+                            <strong>理论分析：</strong>${hasSpecificPoint ? '分析函数在特定点的局部性质和行为' : '在物理和工程中简化模型，分析函数的局部性质'}<br>
+                            <strong>数值方法：</strong>为计算机算法提供理论基础
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>泰勒展开式：</strong><br>
+                            f(x) ≈ f(a) + f'(a)(x-a) + f''(a)/2! (x-a)² + f'''(a)/3! (x-a)³ + ...<br><br>
+                            <strong>${hasSpecificPoint ? '针对您询问的点展开分析：' : '完整解析步骤：'}</strong><br><br>
+                            <strong>步骤一：确定展开点</strong><br>
+                            ${hasSpecificPoint ? '根据您的问题，需要在指定点a处进行泰勒展开' : '选择展开点a，最常用的是a=0（麦克劳林展开）'}<br><br>
+                            <strong>步骤二：计算各阶导数</strong><br>
+                            计算f(x)在点a处的各阶导数值：f(a), f'(a), f''(a), f'''(a), ...<br><br>
+                            <strong>步骤三：构造多项式</strong><br>
+                            将导数值代入泰勒公式，得到近似多项式<br><br>
+                            <strong>步骤四：${hasError ? '分析余项' : '确定精度'}</strong><br>
+                            ${hasError ? '拉格朗日余项：R_n(x) = f^(n+1)(ξ)/(n+1)! · (x-a)^(n+1)' : '根据需要的精度确定展开的项数'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasExample ? '根据您的问题进行计算：' : '经典例子：e^x的泰勒展开'}</strong><br><br>
+                            ${hasExample ? 
+                                '假设您想计算某函数在某点的泰勒展开，具体步骤如下：' :
+                                '计算e^x在x=0处的泰勒展开（麦克劳林展开）：'
+                            }
+                            <br><br>
+                            <strong>步骤一：计算导数</strong><br>
+                            ${hasExample ? 
+                                'f(x) → f(a), f\'(x) → f\'(a), f\'\'(x) → f\'\'(a), ...' :
+                                'f(x) = e^x, f\'(x) = e^x, f\'\'(x) = e^x, ... (所有导数都是e^x)'
+                            }<br><br>
+                            <strong>步骤二：计算在展开点的值</strong><br>
+                            ${hasExample ? 
+                                '将x=a代入各阶导数，得到具体的数值' :
+                                '在x=0处：e^0 = 1, 所以所有导数值都是1'
+                            }<br><br>
+                            <strong>步骤三：代入泰勒公式</strong><br>
+                            ${hasExample ? 
+                                '将计算结果代入泰勒公式，得到具体的展开式' :
+                                'e^x ≈ 1 + x + x²/2! + x³/3! + x⁴/4! + ... = 1 + x + x²/2 + x³/6 + x⁴/24 + ...'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>${hasError ? '余项分析：' : '重要提醒：'}</strong><br>
+                            ${hasError ? 
+                                '泰勒公式的余项决定了近似的精度。拉格朗日余项告诉我们误差的上界，这对于实际应用中的精度控制至关重要。' :
+                                '泰勒展开的收敛性：不是所有函数的泰勒级数都收敛到原函数，需要验证收敛条件。'
+                            }<br><br>
+                            <strong>应用场景：</strong><br>
+                            • 数值计算：计算器、计算机中的函数计算<br>
+                            • 物理建模：小振动近似、非线性系统的线性化<br>
+                            • 工程应用：信号处理、控制系统设计<br>
+                            • 经济学：弹性分析、边际效应计算
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateDynamicLimitResponse(message) {
+                const hasSpecificFunction = message.includes('sin') || message.includes('cos') || message.includes('e') || message.includes('ln');
+                const hasInfinity = message.includes('无穷') || message.includes('∞');
+                const hasMethod = message.includes('方法') || message.includes('怎么求');
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${hasInfinity ? 
+                                '极限的核心思想是：描述函数在无穷远处或某点附近的渐进行为，理解函数的边界性质和趋势特征。' :
+                                '极限的核心思想是：观察函数在某个点附近的行为趋势，而不需要知道函数在该点的确切值。'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasSpecificFunction ? 
+                                '对于三角函数、指数函数等复杂函数，直接计算某些点的值很困难或不可能。极限让我们能够理解这些函数在特殊点附近的行为模式。' :
+                                '许多函数在某些点没有定义（如分母为零），或者我们想了解函数的渐进行为。极限让我们能够：'
+                            }
+                            <br><br>
+                            <strong>预测趋势：</strong>${hasInfinity ? '了解函数在无穷远处的最终趋势' : '了解函数接近某点时的行为'}<br>
+                            <strong>定义连续性：</strong>判断函数是否在某点连续<br>
+                            <strong>建立微积分基础：</strong>导数和积分都建立在极限概念之上<br>
+                            <strong>处理不定式：</strong>解决0/0、∞/∞等看似无意义的表达式
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>极限定义：</strong>lim(x→a) f(x) = L 表示当x无限接近a时，f(x)无限接近L<br><br>
+                            <strong>${hasMethod ? '常用求极限方法：' : '理论基础：'}</strong><br><br>
+                            <strong>步骤一：直接代入法</strong><br>
+                            ${hasMethod ? '首先尝试直接代入，如果函数在该点连续，则极限值等于函数值' : '如果函数在a点连续，则lim(x→a)f(x) = f(a)'}<br><br>
+                            <strong>步骤二：因式分解法</strong><br>
+                            ${hasMethod ? '对于0/0型，尝试因式分解约去零因子' : '当直接代入得到0/0时，通过因式分解消除分母为零的情况'}<br><br>
+                            <strong>步骤三：夹逼定理</strong><br>
+                            ${hasMethod ? '构造两个函数夹住目标函数，利用夹逼定理求极限' : '用两个函数"夹住"目标函数，如果这两个函数极限相同，则目标函数极限也相同'}<br><br>
+                            <strong>步骤四：洛必达法则</strong><br>
+                            ${hasMethod ? '对于0/0或∞/∞型，使用洛必达法则求导后求极限' : '对于0/0或∞/∞型不定式，可以对分子分母分别求导后再求极限'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasSpecificFunction ? '分析您提到的函数极限：' : '经典例子：重要极限lim(x→0) sin(x)/x'}</strong><br><br>
+                            ${hasSpecificFunction ? 
+                                '对于您提到的三角函数或指数函数极限，我们可以采用以下方法：' :
+                                '这是一个重要的极限，在微积分中有广泛应用：'
+                            }
+                            <br><br>
+                            <strong>步骤一：分析类型</strong><br>
+                            ${hasSpecificFunction ? 
+                                '确定极限类型：0/0型、∞/∞型、或其他类型' :
+                                '直接代入x=0，得到sin(0)/0 = 0/0，是不定式'
+                            }<br><br>
+                            <strong>步骤二：选择方法</strong><br>
+                            ${hasSpecificFunction ? 
+                                '根据函数类型选择合适的方法：洛必达法则、泰勒展开、或特殊极限公式' :
+                                '使用夹逼定理或洛必达法则'
+                            }<br><br>
+                            <strong>步骤三：计算过程</strong><br>
+                            ${hasSpecificFunction ? 
+                                '详细展示计算步骤和中间结果' :
+                                '使用夹逼定理：当0<x<π/2时，有cos(x)<sin(x)/x<1，由夹逼定理得lim(x→0)sin(x)/x=1'
+                            }<br><br>
+                            <strong>步骤四：验证结果</strong><br>
+                            检查计算过程的合理性，确认最终结果的正确性
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>易错点提醒：</strong><br>
+                            1. ${hasInfinity ? '无穷大的运算要小心：∞-∞、0·∞等都是不定式' : '混淆左右极限：必须左右极限相等，极限才存在'}<br>
+                            2. ${hasMethod ? '洛必达法则的条件：必须是0/0或∞/∞型，且导数极限存在' : '忽略定义域：函数在极限点附近必须有定义'}<br>
+                            3. 极限存在性：不是所有函数在某点都有极限<br><br>
+                            <strong>重要极限公式：</strong><br>
+                            • lim(x→0) sin(x)/x = 1<br>
+                            • lim(x→0) (1+x)^(1/x) = e<br>
+                            • lim(x→∞) (1+1/x)^x = e<br>
+                            • lim(x→0) (e^x-1)/x = 1
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateDynamicDerivativeResponse(message) {
+                const hasSpecificFunction = message.includes('x²') || message.includes('sin') || message.includes('cos') || message.includes('e^x');
+                const hasRule = message.includes('法则') || message.includes('公式');
+                const hasApplication = message.includes('应用') || message.includes('物理');
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${hasApplication ? 
+                                '导数的核心思想是：描述函数在某一点的瞬时变化率，在物理中表示速度、加速度等瞬时量，是连接数学与现实世界的重要桥梁。' :
+                                '导数的核心思想是：描述函数在某一点的瞬时变化率，即函数曲线在该点的切线斜率。'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasApplication ? 
+                                '在现实世界中，很多量都是瞬时变化的：汽车的速度、物体的加速度、人口增长率等。导数让我们能够精确描述和分析这些瞬时变化。' :
+                                '导数让我们能够：'
+                            }
+                            <br><br>
+                            <strong>计算瞬时速度：</strong>${hasApplication ? '物理中位移对时间的一阶导数就是速度' : '物理中瞬时速度的计算'}<br>
+                            <strong>优化问题：</strong>求函数的最大值、最小值<br>
+                            <strong>函数分析：</strong>判断函数的单调性、极值点、凹凸性<br>
+                            <strong>近似计算：</strong>线性近似和误差估计
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>导数定义：</strong>f'(x) = lim(h→0) [f(x+h) - f(x)]/h<br><br>
+                            <strong>${hasRule ? '求导法则详解：' : '基本求导公式：'}</strong><br><br>
+                            <strong>步骤一：基本函数求导</strong><br>
+                            ${hasSpecificFunction ? 
+                                '针对您提到的具体函数，应用相应的求导公式' :
+                                '(x^n)\' = nx^(n-1), (sinx)\' = cosx, (cosx)\' = -sinx, (e^x)\' = e^x, (lnx)\' = 1/x'
+                            }<br><br>
+                            <strong>步骤二：复合函数求导</strong><br>
+                            ${hasRule ? 
+                                '链式法则：[f(g(x))]\' = f\'(g(x))·g\'(x)，从外到内逐层求导' :
+                                '链式法则：[f(g(x))]\' = f\'(g(x))·g\'(x)'
+                            }<br><br>
+                            <strong>步骤三：运算求导法则</strong><br>
+                            ${hasRule ? 
+                                '乘积法则：(uv)\' = u\'v + uv\'，商法则：(u/v)\' = (u\'v - uv\')/v²' :
+                                '乘积法则：(uv)\' = u\'v + uv\'，商法则：(u/v)\' = (u\'v - uv\')/v²'
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasSpecificFunction ? '针对您提到的函数求导：' : '经典例子：复合函数求导'}</strong><br><br>
+                            ${hasSpecificFunction ? 
+                                '根据您提到的函数，我们逐步进行求导计算：' :
+                                '求函数 f(x) = x²·sin(x) 的导数：'
+                            }
+                            <br><br>
+                            <strong>步骤一：识别函数类型</strong><br>
+                            ${hasSpecificFunction ? 
+                                '确定是基本函数、复合函数，还是乘积/商的形式' :
+                                '这是两个函数的乘积：u = x², v = sin(x)'
+                            }<br><br>
+                            <strong>步骤二：选择求导方法</strong><br>
+                            ${hasSpecificFunction ? 
+                                '根据函数类型选择合适的求导法则' :
+                                '使用乘积法则：(uv)\' = u\'v + uv\''
+                            }<br><br>
+                            <strong>步骤三：计算过程</strong><br>
+                            ${hasSpecificFunction ? 
+                                '详细展示求导的每一步计算' :
+                                'u\' = 2x, v\' = cos(x)<br>f\'(x) = u\'v + uv\' = 2x·sin(x) + x²·cos(x)<br>= x(2sin(x) + xcos(x))'
+                            }<br><br>
+                            <strong>步骤四：简化结果</strong><br>
+                            整理和简化最终的导数表达式
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>几何意义：</strong>导数等于函数图像在该点切线的斜率<br>
+                            <strong>物理意义：</strong>${hasApplication ? '位移对时间的一阶导数是速度，二阶导数是加速度' : '位移对时间的一阶导数是速度'}<br>
+                            <strong>高阶导数：</strong>二阶导数描述函数的凹凸性，三阶导数描述曲率变化<br><br>
+                            <strong>应用领域：</strong><br>
+                            • 物理学：运动学、动力学、电磁学<br>
+                            • 经济学：边际成本、边际收益、弹性分析<br>
+                            • 工程学：优化设计、控制系统<br>
+                            • 生物学：种群增长率、药物浓度变化
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 个性化回答生成方法
+            generatePersonalizedDerivativeResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasSpecificFunction = message.includes('x²') || message.includes('sin') || message.includes('cos') || message.includes('e^x');
+                const hasRule = message.includes('法则') || message.includes('公式');
+                const hasApplication = message.includes('应用') || message.includes('物理');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}${hasApplication ?
+                                '导数的核心思想是：描述函数在某一点的瞬时变化率，在物理中表示速度、加速度等瞬时量，是连接数学与现实世界的重要桥梁。' :
+                                '导数的核心思想是：描述函数在某一点的瞬时变化率，即函数曲线在该点的切线斜率。'
+                            }
+                            ${context.questionCount > 2 ? '<br><br><em>您对导数概念的关注度很高，这是微积分的核心概念，建议深入理解其几何和物理意义。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            ${hasApplication ?
+                                '在现实世界中，很多量都是瞬时变化的：汽车的速度、物体的加速度、人口增长率等。导数让我们能够精确描述和分析这些瞬时变化。' :
+                                '导数让我们能够：'
+                            }
+                            <br><br>
+                            <strong>计算瞬时速度：</strong>${hasApplication ? '物理中位移对时间的一阶导数就是速度' : '物理中瞬时速度的计算'}<br>
+                            <strong>优化问题：</strong>求函数的最大值、最小值<br>
+                            <strong>函数分析：</strong>判断函数的单调性、极值点、凹凸性<br>
+                            <strong>近似计算：</strong>线性近似和误差估计<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>导数定义：</strong>f'(x) = lim(h→0) [f(x+h) - f(x)]/h<br><br>
+                            <strong>${hasRule ? '求导法则详解：' : '基本求导公式：'}</strong><br><br>
+                            <strong>步骤一：基本函数求导</strong><br>
+                            ${hasSpecificFunction ?
+                                '针对您提到的具体函数，应用相应的求导公式' :
+                                '(x^n)\' = nx^(n-1), (sinx)\' = cosx, (cosx)\' = -sinx, (e^x)\' = e^x, (lnx)\' = 1/x'
+                            }<br><br>
+                            <strong>步骤二：复合函数求导</strong><br>
+                            ${hasRule ?
+                                '链式法则：[f(g(x))]\' = f\'(g(x))·g\'(x)，从外到内逐层求导' :
+                                '链式法则：[f(g(x))]\' = f\'(g(x))·g\'(x)'
+                            }<br><br>
+                            <strong>步骤三：运算求导法则</strong><br>
+                            ${hasRule ?
+                                '乘积法则：(uv)\' = u\'v + uv\'，商法则：(u/v)\' = (u\'v - uv\')/v²' :
+                                '乘积法则：(uv)\' = u\'v + uv\'，商法则：(u/v)\' = (u\'v - uv\')/v²'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解导数的极限定义和微分概念' : depthLevel === 'intermediate' ? '重点掌握各种求导法则和技巧' : '建议从基本导数公式和简单函数开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasSpecificFunction ? '针对您提到的函数求导：' : '经典例子：复合函数求导'}</strong><br><br>
+                            ${hasSpecificFunction ?
+                                '根据您提到的函数，我们逐步进行求导计算：' :
+                                '求函数 f(x) = x²·sin(x) 的导数：'
+                            }
+                            <br><br>
+                            <strong>步骤一：识别函数类型</strong><br>
+                            ${hasSpecificFunction ?
+                                '确定是基本函数、复合函数，还是乘积/商的形式' :
+                                '这是两个函数的乘积：u = x², v = sin(x)'
+                            }<br><br>
+                            <strong>步骤二：选择求导方法</strong><br>
+                            ${hasSpecificFunction ?
+                                '根据函数类型选择合适的求导法则' :
+                                '使用乘积法则：(uv)\' = u\'v + uv\''
+                            }<br><br>
+                            <strong>步骤三：计算过程</strong><br>
+                            ${hasSpecificFunction ?
+                                '详细展示求导的每一步计算' :
+                                'u\' = 2x, v\' = cos(x)<br>f\'(x) = u\'v + uv\' = 2x·sin(x) + x²·cos(x)<br>= x(2sin(x) + xcos(x))'
+                            }<br><br>
+                            <strong>步骤四：简化结果</strong><br>
+                            整理和简化最终的导数表达式<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的函数求导' : '建议从基本函数开始，逐步挑战复合函数和乘积函数'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>几何意义：</strong>导数等于函数图像在该点切线的斜率<br>
+                            <strong>物理意义：</strong>${hasApplication ? '位移对时间的一阶导数是速度，二阶导数是加速度' : '位移对时间的一阶导数是速度'}<br>
+                            <strong>高阶导数：</strong>二阶导数描述函数的凹凸性，三阶导数描述曲率变化<br><br>
+                            <strong>应用领域：</strong><br>
+                            • 物理学：运动学、动力学、电磁学<br>
+                            • 经济学：边际成本、边际收益、弹性分析<br>
+                            • 工程学：优化设计、控制系统<br>
+                            • 生物学：种群增长率、药物浓度变化<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'derivative')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedIntegralResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasSpecificFunction = message.includes('x') || message.includes('sin') || message.includes('e^x');
+                const hasMethod = message.includes('方法') || message.includes('怎么求');
+                const hasApplication = message.includes('应用') || message.includes('面积');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}积分的核心思想是：微分的逆运算，即求原函数，或者计算曲线下的面积。它是微积分的另一个基本概念，与导数互为逆运算。
+                            ${context.questionCount > 2 ? '<br><br><em>您对积分概念很重视，这是微积分的重要组成部分，建议系统掌握各种积分方法。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            积分让我们能够：
+                            <br><br>
+                            <strong>计算面积：</strong>${hasApplication ? '不规则图形的面积计算，如曲线下的面积' : '不规则图形的面积计算'}<br>
+                            <strong>求原函数：</strong>从导数反推原函数<br>
+                            <strong>累积效应：</strong>计算随时间累积的总量<br>
+                            <strong>平均值计算：</strong>函数在某区间的平均值<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>不定积分：</strong>∫f(x)dx = F(x) + C，其中F'(x) = f(x)<br><br>
+                            <strong>${hasMethod ? '积分方法详解：' : '基本积分公式：'}</strong><br><br>
+                            <strong>步骤一：基本积分公式</strong><br>
+                            ${hasSpecificFunction ?
+                                '针对您提到的函数，应用相应的积分公式' :
+                                '∫x^n dx = x^(n+1)/(n+1) + C<br>∫sinx dx = -cosx + C<br>∫cosx dx = sinx + C<br>∫e^x dx = e^x + C<br>∫1/x dx = ln|x| + C'
+                            }<br><br>
+                            <strong>步骤二：换元积分法</strong><br>
+                            ${hasMethod ?
+                                '设u = g(x)，将积分转化为∫f(u)du的形式，简化计算' :
+                                '设u = g(x)，将积分转化为∫f(u)du的形式'
+                            }<br><br>
+                            <strong>步骤三：分部积分法</strong><br>
+                            ${hasMethod ?
+                                '∫udv = uv - ∫vdu，适用于乘积形式的积分' :
+                                '∫udv = uv - ∫vdu，适用于乘积形式的积分'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解积分的极限定义和积分技巧' : depthLevel === 'intermediate' ? '重点掌握各种积分方法和技巧' : '建议从基本积分公式和简单函数开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasSpecificFunction ? '分析您提到的积分：' : '经典例子：分部积分法'}</strong><br><br>
+                            ${hasSpecificFunction ?
+                                '对于您提到的函数积分，我们可以采用以下方法：' :
+                                '计算 ∫x·e^x dx'
+                            }
+                            <br><br>
+                            <strong>步骤一：选择积分方法</strong><br>
+                            ${hasSpecificFunction ?
+                                '根据函数类型选择合适的方法：换元法、分部积分法、或特殊积分公式' :
+                                '使用分部积分法：∫udv = uv - ∫vdu'
+                            }<br><br>
+                            <strong>步骤二：设定u和dv</strong><br>
+                            ${hasSpecificFunction ?
+                                '根据积分形式合理设定u和dv' :
+                                '设 u = x, dv = e^x dx<br>则 du = dx, v = e^x'
+                            }<br><br>
+                            <strong>步骤三：应用公式</strong><br>
+                            ${hasSpecificFunction ?
+                                '详细展示积分计算过程' :
+                                '∫x·e^x dx = uv - ∫vdu = x·e^x - ∫e^x dx<br>= x·e^x - e^x + C<br>= e^x(x - 1) + C'
+                            }<br><br>
+                            <strong>步骤四：验证结果</strong><br>
+                            检查积分结果的正确性<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的积分题目' : '建议从基本积分开始，逐步挑战更复杂的积分'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>定积分：</strong>∫[a,b]f(x)dx = F(b) - F(a)<br>
+                            <strong>几何意义：</strong>定积分等于函数图像与x轴在[a,b]区间内的有向面积<br>
+                            <strong>物理应用：</strong>${hasApplication ? '位移对时间积分是路程，力对位移积分是功' : '位移对时间积分是路程'}<br><br>
+                            <strong>重要积分技巧：</strong><br>
+                            • 三角换元：处理含根式的积分<br>
+                            • 部分分式分解：处理有理函数积分<br>
+                            • 参数方程积分：处理参数方程的积分<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'integral')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedEquationResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasQuadratic = message.includes('二次') || message.includes('x²');
+                const hasMethod = message.includes('方法') || message.includes('怎么解');
+                const hasApplication = message.includes('应用') || message.includes('实际');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}方程求解的核心思想是：找到使等式成立的未知数值，通过代数变换和逻辑推理来"解密"未知数。
+                            ${context.questionCount > 2 ? '<br><br><em>您对方程求解很重视，这是数学建模和问题解决的基础，建议掌握各种方程类型的解法。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            方程求解让我们能够：
+                            <br><br>
+                            <strong>解决实际问题：</strong>${hasApplication ? '物理、工程、经济中的量化问题，通过建立数学模型找到解决方案' : '物理、工程、经济中的量化问题'}<br>
+                            <strong>预测未知量：</strong>从已知条件推导未知数值<br>
+                            <strong>优化决策：</strong>找到最优解或临界点<br>
+                            <strong>建立模型：</strong>数学建模的基础工具<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>${hasQuadratic ? '二次方程求根公式：' : '方程求解基本方法：'}</strong><br>
+                            ${hasQuadratic ? 'ax² + bx + c = 0<br>x = [-b ± √(b² - 4ac)]/2a' : '通过代数变换、因式分解、公式法等求解'}<br><br>
+                            <strong>${hasMethod ? '求解步骤详解：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：方程类型识别</strong><br>
+                            ${hasMethod ?
+                                '确定方程类型：线性方程、二次方程、高次方程、方程组等' :
+                                '确定方程类型，选择合适的解法'
+                            }<br><br>
+                            <strong>步骤二：选择求解方法</strong><br>
+                            ${hasQuadratic ?
+                                '二次方程可用：因式分解法、配方法、求根公式法' :
+                                '根据方程类型选择合适的求解方法'
+                            }<br><br>
+                            <strong>步骤三：代数变换</strong><br>
+                            ${hasMethod ?
+                                '通过移项、合并同类项、因式分解等代数操作简化方程' :
+                                '通过移项、合并同类项等代数操作简化方程'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解方程理论和数值解法' : depthLevel === 'intermediate' ? '重点掌握各种方程解法和技巧' : '建议从基本方程类型和简单解法开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasQuadratic ? '针对您提到的二次方程：' : '经典例子：二次方程求解'}</strong><br><br>
+                            ${hasQuadratic ?
+                                '对于您提到的二次方程，我们可以采用以下方法：' :
+                                '求解 2x² - 5x + 2 = 0'
+                            }
+                            <br><br>
+                            <strong>步骤一：确定系数</strong><br>
+                            ${hasQuadratic ?
+                                '识别方程中的a、b、c系数' :
+                                'a = 2, b = -5, c = 2'
+                            }<br><br>
+                            <strong>步骤二：计算判别式</strong><br>
+                            ${hasQuadratic ?
+                                '计算Δ = b² - 4ac，判断解的情况' :
+                                'Δ = (-5)² - 4×2×2 = 25 - 16 = 9 > 0'
+                            }<br><br>
+                            <strong>步骤三：代入求根公式</strong><br>
+                            ${hasQuadratic ?
+                                '将系数代入求根公式，计算解' :
+                                'x = [5 ± √9]/4 = [5 ± 3]/4'
+                            }<br><br>
+                            <strong>步骤四：得到解</strong><br>
+                            ${hasQuadratic ?
+                                '整理和验证最终的解' :
+                                'x₁ = (5 + 3)/4 = 2, x₂ = (5 - 3)/4 = 0.5'
+                            }<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的方程' : '建议从简单方程开始，逐步挑战更复杂的方程'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>韦达定理：</strong>${hasQuadratic ? 'x₁ + x₂ = -b/a, x₁·x₂ = c/a，用于验证和解的关系分析' : '根与系数的关系，可用于验证和解的分析'}<br>
+                            <strong>因式分解法：</strong>当方程可分解时，优先使用<br>
+                            <strong>配方法：</strong>将二次方程转化为完全平方形式<br>
+                            <strong>数值解法：</strong>对于复杂方程，可能需要数值方法<br><br>
+                            <strong>应用场景：</strong><br>
+                            • 物理学：运动方程、电路方程<br>
+                            • 工程学：结构分析、流体力学<br>
+                            • 经济学：供需平衡、成本优化<br>
+                            • 计算机科学：算法分析、密码学<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'equation')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedPhysicsResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasMechanics = message.includes('力') || message.includes('运动') || message.includes('牛顿');
+                const hasMethod = message.includes('方法') || message.includes('怎么求');
+                const hasApplication = message.includes('应用') || message.includes('实际');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}物理学的核心思想是：通过数学模型描述自然界的基本规律，理解物质和能量的相互作用。
+                            ${context.questionCount > 2 ? '<br><br><em>您对物理学的关注度很高，这是自然科学的基础，建议系统掌握物理概念和定律。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            物理学让我们能够：
+                            <br><br>
+                            <strong>解释自然现象：</strong>从彩虹到雷电，从潮汐到地震<br>
+                            <strong>技术应用：</strong>${hasApplication ? '工程设计、科技创新的基础，通过物理原理解决实际问题' : '工程设计、科技创新的基础'}<br>
+                            <strong>预测未来：</strong>基于物理规律预测系统行为<br>
+                            <strong>统一理解：</strong>将看似无关的现象联系起来<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>${hasMechanics ? '牛顿第二定律：F = ma' : '物理基本定律：'}</strong><br><br>
+                            <strong>${hasMethod ? '物理问题求解步骤：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：分析受力</strong><br>
+                            ${hasMethod ?
+                                '识别物体受到的所有力：重力、支持力、摩擦力、张力等，画出受力分析图' :
+                                '识别物体受到的所有力：重力、支持力、摩擦力等'
+                            }<br><br>
+                            <strong>步骤二：建立坐标系</strong><br>
+                            ${hasMethod ?
+                                '选择合适的坐标系，确定正方向，便于计算和分析' :
+                                '选择合适的坐标系，确定正方向'
+                            }<br><br>
+                            <strong>步骤三：列方程</strong><br>
+                            ${hasMethod ?
+                                '根据物理定律（如牛顿定律）列出动力学或静力学方程' :
+                                '根据F = ma列出动力学方程'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解物理定律的数学推导和适用条件' : depthLevel === 'intermediate' ? '重点掌握各种物理定律和解题方法' : '建议从基本物理概念和简单问题开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasMechanics ? '针对您提到的力学问题：' : '经典例子：牛顿第二定律应用'}</strong><br><br>
+                            ${hasMechanics ?
+                                '对于您提到的力学问题，我们可以采用以下方法：' :
+                                '质量为2kg的物体受10N水平力，求加速度'
+                            }
+                            <br><br>
+                            <strong>步骤一：分析受力</strong><br>
+                            ${hasMechanics ?
+                                '识别所有作用在物体上的力，包括重力、支持力、摩擦力等' :
+                                '水平方向只有10N的力，垂直方向重力与支持力平衡'
+                            }<br><br>
+                            <strong>步骤二：应用物理定律</strong><br>
+                            ${hasMechanics ?
+                                '根据牛顿第二定律F = ma，建立力和加速度的关系' :
+                                'F = ma → 10 = 2a'
+                            }<br><br>
+                            <strong>步骤三：求解未知量</strong><br>
+                            ${hasMechanics ?
+                                '通过代数运算求解加速度或其他物理量' :
+                                'a = 10/2 = 5 m/s²'
+                            }<br><br>
+                            <strong>步骤四：验证结果</strong><br>
+                            检查计算过程的合理性，确认单位的正确性<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的物理问题' : '建议从基本物理定律开始，逐步挑战更复杂的问题'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>单位制：</strong>确保所有量使用一致的单位制<br>
+                            <strong>矢量运算：</strong>力、速度、加速度都是矢量，要注意方向<br>
+                            <strong>守恒定律：</strong>能量守恒、动量守恒等基本原理<br>
+                            <strong>近似条件：</strong>忽略空气阻力等理想化假设<br><br>
+                            <strong>重要物理定律：</strong><br>
+                            • 牛顿三定律：经典力学的基础<br>
+                            • 能量守恒：封闭系统总能量不变<br>
+                            • 动量守恒：无外力作用时总动量不变<br>
+                            • 电磁感应：变化的磁场产生电场<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'physics')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedChemistryResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasReaction = message.includes('反应') || message.includes('化学方程');
+                const hasMethod = message.includes('方法') || message.includes('怎么配平');
+                const hasApplication = message.includes('应用') || message.includes('实际');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}化学的核心思想是：研究物质的组成、结构、性质及其变化规律，关注原子分子层面的相互作用。
+                            ${context.questionCount > 2 ? '<br><br><em>您对化学的关注度很高，这是理解物质世界的基础，建议系统掌握化学原理和反应机理。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            化学让我们能够：
+                            <br><br>
+                            <strong>理解物质世界：</strong>从原子角度认识物质构成<br>
+                            <strong>创造新材料：</strong>${hasApplication ? '设计和合成新的化合物，应用于医药、材料科学等领域' : '设计和合成新的化合物'}<br>
+                            <strong>解释生命现象：</strong>生物化学过程的基础<br>
+                            <strong>环境保护：</strong>理解污染机制和治理方法<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>${hasReaction ? '化学方程式配平：' : '化学基本原理：'}</strong><br><br>
+                            <strong>${hasMethod ? '配平步骤详解：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：写出反应物和生成物</strong><br>
+                            ${hasMethod ?
+                                '根据化学反应事实，正确写出反应物和生成物的化学式，注意状态符号' :
+                                '根据化学反应事实，正确写出反应物和生成物的化学式'
+                            }<br><br>
+                            <strong>步骤二：配平原则</strong><br>
+                            ${hasMethod ?
+                                '质量守恒：反应前后各原子个数相等，这是配平的基本原则' :
+                                '质量守恒：反应前后各原子个数相等'
+                            }<br><br>
+                            <strong>步骤三：配平方法</strong><br>
+                            ${hasMethod ?
+                                '观察法：简单方程直接观察；代数法：设未知数，列方程求解；氧化还原法：电子转移法配平氧化还原反应' :
+                                '观察法、代数法、氧化还原法等'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解反应机理和热力学原理' : depthLevel === 'intermediate' ? '重点掌握各种配平方法和反应类型' : '建议从基本化学概念和简单反应开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasReaction ? '针对您提到的化学反应：' : '经典例子：化学方程式配平'}</strong><br><br>
+                            ${hasReaction ?
+                                '对于您提到的化学反应，我们可以采用以下方法：' :
+                                '配平：H₂ + O₂ → H₂O'
+                            }
+                            <br><br>
+                            <strong>步骤一：检查原子个数</strong><br>
+                            ${hasReaction ?
+                                '统计反应前后各元素的原子个数，找出不平衡的元素' :
+                                '反应前：H=2, O=2<br>反应后：H=2, O=1'
+                            }<br><br>
+                            <strong>步骤二：配平氧原子</strong><br>
+                            ${hasReaction ?
+                                '从不平衡元素开始，逐步调整系数使原子个数相等' :
+                                '在H₂O前加系数2：2H₂O<br>现在反应后：H=4, O=2'
+                            }<br><br>
+                            <strong>步骤三：配平氢原子</strong><br>
+                            ${hasReaction ?
+                                '继续调整其他元素的系数，直到所有元素都平衡' :
+                                '在H₂前加系数2：2H₂ + O₂ → 2H₂O<br>最终配平：反应前后H=4, O=2'
+                            }<br><br>
+                            <strong>步骤四：验证结果</strong><br>
+                            检查配平后各元素原子个数是否相等<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的化学反应' : '建议从简单反应开始，逐步挑战更复杂的反应'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>摩尔概念：</strong>联系微观粒子和宏观质量的桥梁<br>
+                            <strong>化学计量：</strong>反应物和生成物的定量关系<br>
+                            <strong>氧化还原：</strong>电子转移是化学反应的本质<br>
+                            <strong>化学平衡：</strong>可逆反应的正逆反应速率相等<br><br>
+                            <strong>重要化学概念：</strong><br>
+                            • 元素周期表：元素性质的周期性规律<br>
+                            • 化学键：原子间的相互作用力<br>
+                            • 反应速率：化学反应进行的快慢<br>
+                            • 电化学：化学能与电能的转换<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'chemistry')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedProgrammingResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasAlgorithm = message.includes('算法') || message.includes('递归');
+                const hasMethod = message.includes('方法') || message.includes('怎么写');
+                const hasApplication = message.includes('应用') || message.includes('项目');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}编程的核心思想是：用精确的指令告诉计算机如何执行任务，将复杂问题分解为可执行的步骤。
+                            ${context.questionCount > 2 ? '<br><br><em>您对编程的关注度很高，这是计算机科学的基础，建议系统掌握编程思维和算法设计。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            编程让我们能够：
+                            <br><br>
+                            <strong>自动化任务：</strong>让计算机重复执行复杂操作<br>
+                            <strong>处理大数据：</strong>${hasApplication ? '人类无法处理的海量信息，通过编程实现数据分析和挖掘' : '人类无法处理的海量信息'}<br>
+                            <strong>创建应用：</strong>软件、网站、移动应用等<br>
+                            <strong>人工智能：</strong>让机器具备"思考"能力<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>${hasAlgorithm ? '递归算法：' : '编程基本概念：'}</strong><br><br>
+                            <strong>${hasMethod ? '算法设计步骤：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：问题分析</strong><br>
+                            ${hasMethod ?
+                                '深入理解问题需求，明确输入输出和约束条件，这是算法设计的基础' :
+                                '理解问题需求，明确输入输出'
+                            }<br><br>
+                            <strong>步骤二：算法设计</strong><br>
+                            ${hasMethod ?
+                                '设计解决问题的步骤，考虑时间复杂度和空间复杂度，选择合适的数据结构' :
+                                '设计解决问题的步骤，选择合适的数据结构'
+                            }<br><br>
+                            <strong>步骤三：编码实现</strong><br>
+                            ${hasMethod ?
+                                '用具体的编程语言实现算法，注意代码的可读性和效率' :
+                                '用编程语言实现算法'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解算法复杂度分析和优化技巧' : depthLevel === 'intermediate' ? '重点掌握各种算法设计和数据结构' : '建议从基本编程概念和简单算法开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasAlgorithm ? '针对您提到的算法：' : '经典例子：递归算法'}</strong><br><br>
+                            ${hasAlgorithm ?
+                                '对于您提到的算法，我们可以采用以下方法：' :
+                                '用递归计算阶乘 n!'
+                            }
+                            <br><br>
+                            <strong>步骤一：定义递归关系</strong><br>
+                            ${hasAlgorithm ?
+                                '分析问题的递归结构，找到递归关系和基线条件' :
+                                'n! = n × (n-1)!'
+                            }<br><br>
+                            <strong>步骤二：确定基线条件</strong><br>
+                            ${hasAlgorithm ?
+                                '设置递归终止条件，防止无限递归' :
+                                '0! = 1, 1! = 1'
+                            }<br><br>
+                            <strong>步骤三：编写递归函数</strong><br>
+                            ${hasAlgorithm ?
+                                '实现递归函数，注意参数传递和返回值处理' :
+                                'function factorial(n) {<br>&nbsp;&nbsp;if (n <= 1) return 1;<br>&nbsp;&nbsp;return n * factorial(n-1);<br>}'
+                            }<br><br>
+                            <strong>步骤四：测试验证</strong><br>
+                            ${hasAlgorithm ?
+                                '用测试用例验证算法的正确性和效率' :
+                                'factorial(5) = 5 × factorial(4) = 5 × 4 × factorial(3) = ... = 120'
+                            }<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的算法' : '建议从简单算法开始，逐步挑战更复杂的算法'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>时间复杂度：</strong>O(1), O(n), O(log n), O(n²)等<br>
+                            <strong>空间复杂度：</strong>算法所需的内存空间<br>
+                            <strong>数据结构：</strong>数组、链表、栈、队列、树、图等<br>
+                            <strong>算法设计技巧：</strong>分治、动态规划、贪心、回溯等<br><br>
+                            <strong>重要编程概念：</strong><br>
+                            • 面向对象：封装、继承、多态<br>
+                            • 函数式编程：纯函数、不可变性<br>
+                            • 并发编程：多线程、异步处理<br>
+                            • 设计模式：解决特定问题的成熟方案<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'programming')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedLanguageResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasGrammar = message.includes('语法') || message.includes('时态');
+                const hasMethod = message.includes('方法') || message.includes('怎么学');
+                const hasApplication = message.includes('应用') || message.includes('交流');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}语言学习的核心思想是：掌握符号系统（文字、语法）来表达思想、理解他人，实现有效沟通。
+                            ${context.questionCount > 2 ? '<br><br><em>您对语言学习的关注度很高，这是人类交流的基础，建议系统掌握语言规则和表达技巧。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            语言学习让我们能够：
+                            <br><br>
+                            <strong>沟通交流：</strong>${hasApplication ? '与他人交换思想和信息，建立人际关系，促进跨文化交流' : '与他人交换思想和信息'}<br>
+                            <strong>文化理解：</strong>了解不同文化和思维方式<br>
+                            <strong>知识获取：</strong>通过阅读学习人类知识<br>
+                            <strong>思维发展：</strong>语言影响和反映思维方式<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>${hasGrammar ? '英语时态结构：' : '语言基本要素：'}</strong><br><br>
+                            <strong>${hasMethod ? '语言学习步骤：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：词汇积累</strong><br>
+                            ${hasMethod ?
+                                '系统学习词汇，包括词根、词缀、同义词、反义词等，建立词汇网络' :
+                                '学习基本词汇，逐步扩大词汇量'
+                            }<br><br>
+                            <strong>步骤二：语法规则</strong><br>
+                            ${hasMethod ?
+                                '掌握语法结构，包括时态、语态、句子结构等，理解语言规律' :
+                                '学习基本语法规则和句子结构'
+                            }<br><br>
+                            <strong>步骤三：听说读写</strong><br>
+                            ${hasMethod ?
+                                '全面发展听说读写能力，通过大量练习提高语言运用能力' :
+                                '练习听说读写四项基本技能'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解语言文化和高级表达技巧' : depthLevel === 'intermediate' ? '重点掌握语法规则和词汇运用' : '建议从基本词汇和简单句型开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasGrammar ? '针对您提到的语法问题：' : '经典例子：英语时态分析'}</strong><br><br>
+                            ${hasGrammar ?
+                                '对于您提到的语法问题，我们可以采用以下方法：' :
+                                '分析句子："I have been studying English for three years"'
+                            }
+                            <br><br>
+                            <strong>步骤一：识别时态</strong><br>
+                            ${hasGrammar ?
+                                '分析句子结构，识别动词时态和语态' :
+                                '"have been studying" = 现在完成进行时'
+                            }<br><br>
+                            <strong>步骤二：理解含义</strong><br>
+                            ${hasGrammar ?
+                                '理解时态的含义和用法，包括时间关系和语境' :
+                                '动作从过去某个时间开始，持续到现在，并且可能继续'
+                            }<br><br>
+                            <strong>步骤三：结构分析</strong><br>
+                            ${hasGrammar ?
+                                '分析句子成分和语法结构，理解各部分的作用' :
+                                '主语：I<br>助动词：have<br>主动词：been<br>主要动词：studying（现在分词）<br>时间状语：for three years'
+                            }<br><br>
+                            <strong>步骤四：应用练习</strong><br>
+                            ${hasGrammar ?
+                                '通过类似句子的练习巩固语法知识' :
+                                '中文翻译：我学英语已经三年了（并且现在还在学）'
+                            }<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的语法结构' : '建议从基本句型开始，逐步挑战更复杂的语法'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>语法规则：</strong>描述语言结构的规律<br>
+                            <strong>词汇记忆：</strong>通过词根、词缀、联想记忆单词<br>
+                            <strong>语境理解：</strong>在不同情境下的语言运用<br>
+                            <strong>文化背景：</strong>语言反映的文化特征和思维方式<br><br>
+                            <strong>重要语言概念：</strong><br>
+                            • 语系分类：印欧语系、汉藏语系等<br>
+                            • 语言变体：方言、口音、地域差异<br>
+                            • 语言接触：借词、语言混合现象<br>
+                            • 语言习得：母语习得和第二语言学习<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'language')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePersonalizedGeneralResponse(message, context) {
+                const personalityPrefix = this.getPersonalityPrefix();
+                const learningStyleAdvice = this.getLearningStyleAdvice(context.learningStyle);
+                const hasProblem = message.includes('问题') || message.includes('怎么');
+                const hasMethod = message.includes('方法') || message.includes('步骤');
+                const hasApplication = message.includes('应用') || message.includes('实际');
+                
+                const depthLevel = context.subjectStrength > 0.7 ? 'advanced' :
+                                  context.subjectStrength > 0.4 ? 'intermediate' : 'basic';
+                
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            ${personalityPrefix}问题解决的核心思想是：系统性地分析问题本质，制定有效策略，通过逻辑推理找到解决方案。
+                            ${context.questionCount > 2 ? '<br><br><em>您对问题解决方法的关注度很高，这是学习和工作的重要能力，建议系统掌握各种问题解决策略。</em>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            系统性问题解决让我们能够：
+                            <br><br>
+                            <strong>提高效率：</strong>${hasApplication ? '避免盲目尝试，有章法可循，在复杂环境中快速找到解决方案' : '避免盲目尝试，有章法可循'}<br>
+                            <strong>保证质量：</strong>全面考虑，减少遗漏<br>
+                            <strong>培养思维：</strong>逻辑推理、批判性思维<br>
+                            <strong>应对复杂：</strong>将大问题分解为可管理的小问题<br><br>
+                            <strong>个性化学习建议：</strong>${learningStyleAdvice}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>系统思维方法：</strong><br><br>
+                            <strong>${hasMethod ? '问题解决步骤详解：' : '基本步骤：'}</strong><br><br>
+                            <strong>步骤一：问题定义</strong><br>
+                            ${hasMethod ?
+                                '明确问题的边界、约束条件和目标，这是问题解决的基础，避免方向性错误' :
+                                '明确问题的边界、约束条件和目标'
+                            }<br><br>
+                            <strong>步骤二：信息收集</strong><br>
+                            ${hasMethod ?
+                                '收集相关的数据、事实和背景信息，建立完整的问题图景' :
+                                '收集相关的数据、事实和背景信息'
+                            }<br><br>
+                            <strong>步骤三：方案设计</strong><br>
+                            ${hasMethod ?
+                                '制定多种可能的解决方案，考虑创新性和可行性，避免思维定势' :
+                                '制定多种可能的解决方案'
+                            }<br><br>
+                            <strong>难度调整：</strong>${depthLevel === 'advanced' ? '建议深入理解复杂问题分解方法和创新思维技巧' : depthLevel === 'intermediate' ? '重点掌握各种问题解决方法和思维工具' : '建议从基本问题解决步骤开始'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>${hasProblem ? '针对您提到的问题：' : '经典例子：学习效率提升'}</strong><br><br>
+                            ${hasProblem ?
+                                '对于您提到的问题，我们可以采用以下方法：' :
+                                '问题：如何提高学习效率？'
+                            }
+                            <br><br>
+                            <strong>步骤一：问题定义</strong><br>
+                            ${hasProblem ?
+                                '明确问题的具体内容和期望达到的目标' :
+                                '目标：在相同时间内学习更多内容，提高记忆效果'
+                            }<br><br>
+                            <strong>步骤二：信息收集</strong><br>
+                            ${hasProblem ?
+                                '收集与问题相关的信息和可能的解决方法' :
+                                '了解记忆原理、时间管理方法、学习技巧'
+                            }<br><br>
+                            <strong>步骤三：方案设计</strong><br>
+                            ${hasProblem ?
+                                '设计具体的解决方案和实施步骤' :
+                                '1. 番茄工作法：25分钟专注+5分钟休息<br>2. 主动回忆：定期回顾而非重复阅读<br>3. 间隔重复：按艾宾浩斯曲线复习'
+                            }<br><br>
+                            <strong>步骤四：实施监控</strong><br>
+                            ${hasProblem ?
+                                '执行解决方案并跟踪效果，及时调整策略' :
+                                '记录学习时间，测试记忆效果，调整方法'
+                            }<br><br>
+                            <strong>个性化练习建议：</strong>${context.questionCount > 0 ? '基于您之前的学习，建议多练习不同类型的问题解决' : '建议从简单问题开始，逐步挑战更复杂的问题'}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>批判性思维：</strong>质疑假设，验证结论<br>
+                            <strong>创造性思维：</strong>跳出常规思路，寻找创新方案<br>
+                            <strong>系统性思维：</strong>考虑问题的各个方面和相互关系<br>
+                            <strong>元认知：</strong>思考自己的思维过程，不断改进<br><br>
+                            <strong>重要思维工具：</strong><br>
+                            • 思维导图：可视化思维过程<br>
+                            • SWOT分析：优势、劣势、机会、威胁<br>
+                            • 五何法：何人、何事、何时、何地、为何<br>
+                            • PDCA循环：计划、执行、检查、行动<br><br>
+                            <strong>个性化学习路径：</strong>${this.getPersonalizedLearningPath(context, 'general')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 为了节省空间，其他动态生成方法使用简化版本
+            generateDynamicIntegralResponse(message) {
+                return this.generateIntegralResponse(message);
+            }
+            
+            generateDynamicEquationResponse(message) {
+                return this.generateEquationResponse(message);
+            }
+            
+            generateDynamicPhysicsResponse(message) {
+                return this.generatePhysicsResponse(message);
+            }
+            
+            generateDynamicChemistryResponse(message) {
+                return this.generateChemistryResponse(message);
+            }
+            
+            generateDynamicProgrammingResponse(message) {
+                return this.generateProgrammingResponse(message);
+            }
+            
+            generateDynamicLanguageResponse(message) {
+                return this.generateLanguageResponse(message);
+            }
+            
+            generateDynamicGeneralResponse(message) {
+                return this.generateGeneralResponse(message);
+            }
+            
+            // 原有的生成方法保持不变
+            generateTaylorFormulaResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            泰勒公式的核心思想是：用多项式函数来无限逼近任何一个光滑函数。它解决了"对于任意一个复杂函数，我们能否找到一个多项式来近似它？"的问题。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            许多复杂函数（如 sin(x), e^x）计算起来很困难。而多项式（如 x, x²）只涉及加减乘除，计算非常简单。泰勒公式就像是一个"函数转换器"，能把一个复杂函数在某个点附近，转换成一个多项式，从而让我们能够进行：
+                            <br><br>
+                            <strong>近似计算：</strong>手算 sin(0.1) 或 e 的值。<br>
+                            <strong>理论分析：</strong>在物理和工程中简化模型，分析函数的局部性质。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            函数 f(x) 在点 x=a 处的泰勒展开式为：<br>
+                            f(x) ≈ f(a) + f'(a)(x-a) + f''(a)/2! (x-a)² + f'''(a)/3! (x-a)³ + ...<br><br>
+                            我们可以将其分解为四个关键部分来理解：<br><br>
+                            <strong>步骤一：基准点 (a)</strong><br>
+                            选择一个你最关心的点 a，逼近是在这个点的邻域内进行的。最常见的是 a=0，此时的泰勒公式有另一个名字——麦克劳林公式。<br><br>
+                            <strong>步骤二：零阶逼近（"平移"）</strong><br>
+                            f(a)：这是常数项。它的作用是让逼近多项式在 x=a 时，函数值与原函数相等。可以理解为 "对准高度"。<br><br>
+                            <strong>步骤三：一阶逼近（"斜率"）</strong><br>
+                            f'(a)(x-a)：这是一次项。它确保了逼近多项式在 x=a 时，切线斜率与原函数相同。这使近似有了正确的 "变化趋势"。<br><br>
+                            <strong>步骤四：高阶逼近（"弯曲"）</strong><br>
+                            f''(a)/2! (x-a)², ...：这些是更高次项。它们分别调整多项式在 a 点附近的曲率（凹凸性）、拐点等更精细的几何特征。项数越多，逼近得就越精确。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>e^x 在 x=0 处的泰勒展开（麦克劳林展开）</strong><br><br>
+                            f(x) = e^x → f(0) = 1<br>
+                            f'(x) = e^x → f'(0) = 1<br>
+                            f''(x) = e^x → f''(0) = 1<br>
+                            ... (所有导数在0点的值都是1)<br><br>
+                            <strong>代入公式：</strong><br>
+                            e^x ≈ 1 + 1*(x-0) + 1/2! *(x-0)² + 1/3! *(x-0)³ + ...<br>
+                            e^x ≈ 1 + x + x²/2 + x³/6 + ...<br><br>
+                            <strong>图像化理解：</strong>这个多项式在 x=0 附近，随着项数增加，会越来越"贴合" e^x 的曲线。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            完整的泰勒公式包含一个 "余项" R_n(x)：<br>
+                            f(x) = [多项式] + R_n(x)<br>
+                            余项代表了近似误差。它告诉我们，用前n项多项式去逼近原函数，误差到底有多大。正是余项的存在，使得泰勒公式从一个"近似工具"上升为一个精确的数学定理。
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateLimitResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            极限的核心思想是：观察函数在某个点附近的行为趋势，而不需要知道函数在该点的确切值。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            许多函数在某些点没有定义（如分母为零），或者我们想了解函数的渐进行为。极限让我们能够：
+                            <br><br>
+                            <strong>预测趋势：</strong>了解函数接近某点时的行为<br>
+                            <strong>定义连续性：</strong>判断函数是否在某点连续<br>
+                            <strong>建立微积分基础：</strong>导数和积分都建立在极限概念之上
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>极限定义：</strong>lim(x→a) f(x) = L 表示当x无限接近a时，f(x)无限接近L<br><br>
+                            <strong>ε-δ定义：</strong>对任意ε>0，存在δ>0，使得0<|x-a|<δ时，|f(x)-L|<ε<br><br>
+                            <strong>计算方法：</strong><br>
+                            1. 直接代入法：如果函数在a点连续<br>
+                            2. 因式分解法：消除分母为零的情况<br>
+                            3. 夹逼定理：用两个函数"夹住"目标函数<br>
+                            4. 洛必达法则：0/0或∞/∞型不定式
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>计算 lim(x→0) sin(x)/x</strong><br><br>
+                            <strong>步骤一：</strong>直接代入得到0/0，不定式<br>
+                            <strong>步骤二：</strong>使用夹逼定理<br>
+                            当0<x<π/2时，有 sin(x)<x<tan(x)<br>
+                            所以 sin(x)/x < 1 且 cos(x) < sin(x)/x<br>
+                            由夹逼定理，lim(x→0) sin(x)/x = 1
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>易错点：</strong><br>
+                            1. 混淆左右极限：必须左右极限相等<br>
+                            2. 忽略定义域：函数在极限点附近必须有定义<br>
+                            3. 错误应用洛必达法则：必须满足0/0或∞/∞条件
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateDerivativeResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            导数的核心思想是：描述函数在某一点的瞬时变化率，即函数曲线在该点的切线斜率。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            导数让我们能够：
+                            <br><br>
+                            <strong>计算速度：</strong>物理中瞬时速度的计算<br>
+                            <strong>优化问题：</strong>求函数的最大值、最小值<br>
+                            <strong>函数分析：</strong>判断函数的单调性、极值点<br>
+                            <strong>近似计算：</strong>线性近似和误差估计
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>导数定义：</strong>f'(x) = lim(h→0) [f(x+h) - f(x)]/h<br><br>
+                            <strong>基本求导公式：</strong><br>
+                            (x^n)' = nx^(n-1)<br>
+                            (sinx)' = cosx<br>
+                            (cosx)' = -sinx<br>
+                            (e^x)' = e^x<br>
+                            (lnx)' = 1/x<br><br>
+                            <strong>求导法则：</strong><br>
+                            1. 乘积法则：(uv)' = u'v + uv'<br>
+                            2. 商法则：(u/v)' = (u'v - uv')/v²<br>
+                            3. 链式法则：[f(g(x))]' = f'(g(x))·g'(x)
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>求 f(x) = x²·sinx 的导数</strong><br><br>
+                            <strong>步骤一：</strong>使用乘积法则<br>
+                            设 u = x², v = sinx<br>
+                            u' = 2x, v' = cosx<br><br>
+                            <strong>步骤二：</strong>应用公式<br>
+                            f'(x) = u'v + uv' = 2x·sinx + x²·cosx<br>
+                            <strong>步骤三：</strong>整理结果<br>
+                            f'(x) = x(2sinx + xcosx)
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>几何意义：</strong>导数等于函数图像在该点切线的斜率<br>
+                            <strong>物理意义：</strong>位移对时间的一阶导数是速度<br>
+                            <strong>高阶导数：</strong>二阶导数描述函数的凹凸性，三阶导数描述曲率变化
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateIntegralResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            积分的核心思想是：微分的逆运算，即求原函数，或者计算曲线下的面积。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            积分让我们能够：
+                            <br><br>
+                            <strong>计算面积：</strong>不规则图形的面积计算<br>
+                            <strong>求原函数：</strong>从导数反推原函数<br>
+                            <strong>累积效应：</strong>计算随时间累积的总量<br>
+                            <strong>平均值计算：</strong>函数在某区间的平均值
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>不定积分：</strong>∫f(x)dx = F(x) + C，其中F'(x) = f(x)<br><br>
+                            <strong>基本积分公式：</strong><br>
+                            ∫x^n dx = x^(n+1)/(n+1) + C<br>
+                            ∫sinx dx = -cosx + C<br>
+                            ∫cosx dx = sinx + C<br>
+                            ∫e^x dx = e^x + C<br>
+                            ∫1/x dx = ln|x| + C<br><br>
+                            <strong>积分方法：</strong><br>
+                            1. 换元积分法：设u = g(x)<br>
+                            2. 分部积分法：∫udv = uv - ∫vdu<br>
+                            3. 部分分式分解<br>
+                            4. 三角换元
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>计算 ∫x·e^x dx</strong><br><br>
+                            <strong>步骤一：</strong>使用分部积分法<br>
+                            设 u = x, dv = e^x dx<br>
+                            则 du = dx, v = e^x<br><br>
+                            <strong>步骤二：</strong>应用公式<br>
+                            ∫x·e^x dx = uv - ∫vdu = x·e^x - ∫e^x dx<br>
+                            = x·e^x - e^x + C<br>
+                            = e^x(x - 1) + C
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>定积分：</strong>∫[a,b]f(x)dx = F(b) - F(a)<br>
+                            <strong>几何意义：</strong>定积分等于函数图像与x轴在[a,b]区间内的有向面积<br>
+                            <strong>物理应用：</strong>位移对时间积分是路程，力对位移积分是功
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateEquationResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            方程求解的核心思想是：找到使等式成立的未知数值，通过代数变换和逻辑推理来"解密"未知数。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            方程求解让我们能够：
+                            <br><br>
+                            <strong>解决实际问题：</strong>物理、工程、经济中的量化问题<br>
+                            <strong>预测未知量：</strong>从已知条件推导未知数值<br>
+                            <strong>优化决策：</strong>找到最优解或临界点<br>
+                            <strong>建立模型：</strong>数学建模的基础工具
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>二次方程求根公式：</strong>ax² + bx + c = 0<br>
+                            x = [-b ± √(b² - 4ac)]/2a<br><br>
+                            <strong>求解步骤：</strong><br>
+                            1. 判别式：Δ = b² - 4ac<br>
+                            2. 根据Δ判断解的情况：<br>
+                            &nbsp;&nbsp;- Δ > 0：两个不同实根<br>
+                            &nbsp;&nbsp;- Δ = 0：一个重根<br>
+                            &nbsp;&nbsp;- Δ < 0：两个共轭复根<br>
+                            3. 代入求根公式计算
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>求解 2x² - 5x + 2 = 0</strong><br><br>
+                            <strong>步骤一：</strong>计算判别式<br>
+                            a = 2, b = -5, c = 2<br>
+                            Δ = (-5)² - 4×2×2 = 25 - 16 = 9 > 0<br><br>
+                            <strong>步骤二：</strong>代入求根公式<br>
+                            x = [5 ± √9]/4 = [5 ± 3]/4<br>
+                            <strong>步骤三：</strong>得到两个实根<br>
+                            x₁ = (5 + 3)/4 = 2<br>
+                            x₂ = (5 - 3)/4 = 0.5
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>韦达定理：</strong>x₁ + x₂ = -b/a, x₁·x₂ = c/a<br>
+                            <strong>因式分解法：</strong>当方程可分解时，优先使用<br>
+                            <strong>配方法：</strong>将二次方程转化为完全平方形式<br>
+                            <strong>高次方程：</strong>可能需要数值方法或特殊技巧
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generatePhysicsResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            物理学的核心思想是：通过数学模型描述自然界的基本规律，理解物质和能量的相互作用。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            物理学让我们能够：
+                            <br><br>
+                            <strong>解释自然现象：</strong>从彩虹到雷电，从潮汐到地震<br>
+                            <strong>技术应用：</strong>工程设计、科技创新的基础<br>
+                            <strong>预测未来：</strong>基于物理规律预测系统行为<br>
+                            <strong>统一理解：</strong>将看似无关的现象联系起来
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>牛顿第二定律：F = ma</strong><br><br>
+                            <strong>步骤一：分析受力</strong><br>
+                            识别物体受到的所有力：重力、支持力、摩擦力等<br><br>
+                            <strong>步骤二：建立坐标系</strong><br>
+                            选择合适的坐标系，确定正方向<br><br>
+                            <strong>步骤三：列方程</strong><br>
+                            根据F = ma列出动力学方程<br><br>
+                            <strong>步骤四：求解未知量</strong><br>
+                            解方程得到加速度、速度或位移
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>质量为2kg的物体受10N水平力，求加速度</strong><br><br>
+                            <strong>步骤一：</strong>分析受力<br>
+                            水平方向只有10N的力，垂直方向重力与支持力平衡<br><br>
+                            <strong>步骤二：</strong>应用牛顿第二定律<br>
+                            F = ma → 10 = 2a<br><br>
+                            <strong>步骤三：</strong>求解加速度<br>
+                            a = 10/2 = 5 m/s²
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>单位制：</strong>确保所有量使用一致的单位制<br>
+                            <strong>矢量运算：</strong>力、速度、加速度都是矢量<br>
+                            <strong>守恒定律：</strong>能量守恒、动量守恒等基本原理<br>
+                            <strong>近似条件：</strong>忽略空气阻力等理想化假设
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateChemistryResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            化学的核心思想是：研究物质的组成、结构、性质及其变化规律，关注原子分子层面的相互作用。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            化学让我们能够：
+                            <br><br>
+                            <strong>理解物质世界：</strong>从原子角度认识物质构成<br>
+                            <strong>创造新材料：</strong>设计和合成新的化合物<br>
+                            <strong>解释生命现象：</strong>生物化学过程的基础<br>
+                            <strong>环境保护：</strong>理解污染机制和治理方法
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>化学方程式配平：</strong><br><br>
+                            <strong>步骤一：写出反应物和生成物</strong><br>
+                            根据化学反应事实，正确写出反应物和生成物的化学式<br><br>
+                            <strong>步骤二：配平原则</strong><br>
+                            质量守恒：反应前后各原子个数相等<br><br>
+                            <strong>步骤三：配平方法</strong><br>
+                            观察法：简单方程直接观察<br>
+                            代数法：设未知数，列方程求解<br>
+                            氧化还原法：电子转移法配平氧化还原反应
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>配平：H₂ + O₂ → H₂O</strong><br><br>
+                            <strong>步骤一：</strong>检查原子个数<br>
+                            反应前：H=2, O=2<br>
+                            反应后：H=2, O=1<br><br>
+                            <strong>步骤二：</strong>配平氧原子<br>
+                            在H₂O前加系数2：2H₂O<br>
+                            现在反应后：H=4, O=2<br><br>
+                            <strong>步骤三：</strong>配平氢原子<br>
+                            在H₂前加系数2：2H₂ + O₂ → 2H₂O<br><br>
+                            <strong>最终配平：</strong>反应前后H=4, O=2，配平完成
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>摩尔概念：</strong>联系微观粒子和宏观质量的桥梁<br>
+                            <strong>化学计量：</strong>反应物和生成物的定量关系<br>
+                            <strong>氧化还原：</strong>电子转移是化学反应的本质<br>
+                            <strong>化学平衡：</strong>可逆反应的正逆反应速率相等
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateProgrammingResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            编程的核心思想是：用精确的指令告诉计算机如何执行任务，将复杂问题分解为可执行的步骤。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            编程让我们能够：
+                            <br><br>
+                            <strong>自动化任务：</strong>让计算机重复执行复杂操作<br>
+                            <strong>处理大数据：</strong>人类无法处理的海量信息<br>
+                            <strong>创建应用：</strong>软件、网站、移动应用等<br>
+                            <strong>人工智能：</strong>让机器具备"思考"能力
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>递归算法：</strong><br><br>
+                            <strong>核心思想：</strong>函数调用自身解决问题<br><br>
+                            <strong>步骤一：基线条件</strong><br>
+                            必须有明确的终止条件，防止无限递归<br><br>
+                            <strong>步骤二：递归关系</strong><br>
+                            将问题分解为更小的同类子问题<br><br>
+                            <strong>步骤三：递归调用</strong><br>
+                            函数调用自身处理子问题<br><br>
+                            <strong>步骤四：返回结果</strong><br>
+                            将子问题结果合并，返回最终答案
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>用递归计算阶乘 n!</strong><br><br>
+                            <strong>步骤一：定义递归关系</strong><br>
+                            n! = n × (n-1)!<br><br>
+                            <strong>步骤二：确定基线条件</strong><br>
+                            0! = 1, 1! = 1<br><br>
+                            <strong>步骤三：编写递归函数</strong><br>
+                            function factorial(n) {<br>
+                            &nbsp;&nbsp;if (n <= 1) return 1;<br>
+                            &nbsp;&nbsp;return n * factorial(n-1);<br>
+                            }<br><br>
+                            <strong>步骤四：计算5!</strong><br>
+                            factorial(5) = 5 × factorial(4)<br>
+                            = 5 × 4 × factorial(3)<br>
+                            = 5 × 4 × 3 × factorial(2)<br>
+                            = 5 × 4 × 3 × 2 × factorial(1)<br>
+                            = 5 × 4 × 3 × 2 × 1 = 120
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>时间复杂度：</strong>O(1), O(n), O(log n), O(n²)等<br>
+                            <strong>空间复杂度：</strong>算法所需的内存空间<br>
+                            <strong>分治算法：</strong>分解问题，分别解决，合并结果<br>
+                            <strong>动态规划：</strong>存储中间结果，避免重复计算
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateLanguageResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            语言学习的核心思想是：掌握符号系统（文字、语法）来表达思想、理解他人，实现有效沟通。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            语言学习让我们能够：
+                            <br><br>
+                            <strong>沟通交流：</strong>与他人交换思想和信息<br>
+                            <strong>文化理解：</strong>了解不同文化和思维方式<br>
+                            <strong>知识获取：</strong>通过阅读学习人类知识<br>
+                            <strong>思维发展：</strong>语言影响和反映思维方式
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>英语时态结构：</strong><br><br>
+                            <strong>步骤一：基本时态</strong><br>
+                            现在时：I work, He works<br>
+                            过去时：I worked, He worked<br>
+                            将来时：I will work, He will work<br><br>
+                            <strong>步骤二：完成时态</strong><br>
+                            现在完成时：I have worked, He has worked<br>
+                            过去完成时：I had worked, He had worked<br>
+                            将来完成时：I will have worked<br><br>
+                            <strong>步骤三：时态使用规则</strong><br>
+                            时间状语从句：主句将来时，从句现在时<br>
+                            客观事实：用现在时<br>
+                            过去经历：用现在完成时
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>分析句子："I have been studying English for three years"</strong><br><br>
+                            <strong>步骤一：识别时态</strong><br>
+                            "have been studying" = 现在完成进行时<br><br>
+                            <strong>步骤二：理解含义</strong><br>
+                            动作从过去某个时间开始，持续到现在，并且可能继续<br><br>
+                            <strong>步骤三：结构分析</strong><br>
+                            主语：I<br>
+                            助动词：have<br>
+                            主动词：been<br>
+                            主要动词：studying（现在分词）<br>
+                            时间状语：for three years<br><br>
+                            <strong>步骤四：中文翻译</strong><br>
+                            我学英语已经三年了（并且现在还在学）
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>语法规则：</strong>描述语言结构的规律<br>
+                            <strong>词汇记忆：</strong>通过词根、词缀、联想记忆单词<br>
+                            <strong>语境理解：</strong>在不同情境下的语言运用<br>
+                            <strong>文化背景：</strong>语言反映的文化特征和思维方式
+                        </div>
+                    </div>
+                `;
+            }
+            
+            generateGeneralResponse(message) {
+                return `
+                    <div class="section">
+                        <div class="section-title">1. 一言以蔽之（核心思想）</div>
+                        <div class="section-content">
+                            问题解决的核心思想是：系统性地分析问题本质，制定有效策略，通过逻辑推理找到解决方案。
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">2. 直观理解（为什么需要它）</div>
+                        <div class="section-content">
+                            系统性问题解决让我们能够：
+                            <br><br>
+                            <strong>提高效率：</strong>避免盲目尝试，有章法可循<br>
+                            <strong>保证质量：</strong>全面考虑，减少遗漏<br>
+                            <strong>培养思维：</strong>逻辑推理、批判性思维<br>
+                            <strong>应对复杂：</strong>将大问题分解为可管理的小问题
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">3. 公式与分步解析（它是什么）</div>
+                        <div class="section-content">
+                            <strong>系统思维方法：</strong><br><br>
+                            <strong>步骤一：问题定义</strong><br>
+                            明确问题的边界、约束条件和目标<br><br>
+                            <strong>步骤二：信息收集</strong><br>
+                            收集相关的数据、事实和背景信息<br><br>
+                            <strong>步骤三：方案设计</strong><br>
+                            制定多种可能的解决方案<br><br>
+                            <strong>步骤四：方案评估</strong><br>
+                            分析各方案的优缺点和可行性<br><br>
+                            <strong>步骤五：实施监控</strong><br>
+                            执行方案并跟踪进展，及时调整
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">4. 一个具体例子</div>
+                        <div class="section-content">
+                            <strong>问题：如何提高学习效率？</strong><br><br>
+                            <strong>步骤一：问题定义</strong><br>
+                            目标：在相同时间内学习更多内容，提高记忆效果<br><br>
+                            <strong>步骤二：信息收集</strong><br>
+                            了解记忆原理、时间管理方法、学习技巧<br><br>
+                            <strong>步骤三：方案设计</strong><br>
+                            1. 番茄工作法：25分钟专注+5分钟休息<br>
+                            2. 主动回忆：定期回顾而非重复阅读<br>
+                            3. 间隔重复：按艾宾浩斯曲线复习<br><br>
+                            <strong>步骤四：方案评估</strong><br>
+                            番茄法适合长时间学习，主动回忆提高记忆效果<br><br>
+                            <strong>步骤五：实施监控</strong><br>
+                            记录学习时间，测试记忆效果，调整方法
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">5. 关键补充</div>
+                        <div class="section-content">
+                            <strong>批判性思维：</strong>质疑假设，验证结论<br>
+                            <strong>创造性思维：</strong>跳出常规思路，寻找创新方案<br>
+                            <strong>系统性思维：</strong>考虑问题的各个方面和相互关系<br>
+                            <strong>元认知：</strong>思考自己的思维过程，不断改进
+                        </div>
+                    </div>
+                `;
+            }
+            
+            handleFileUpload(event, fileType) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const fileNames = {
+                    'image': '图片',
+                    'audio': '音频',
+                    'video': '视频',
+                    'document': '文档'
+                };
+                
+                const fileName = fileNames[fileType] || '文件';
+                
+                // 保存上传的文件信息
+                this.uploadedFileType = fileType;
+                
+                // 如果是图片，转换为base64并保存
+                if (fileType === 'image') {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.uploadedImage = e.target.result;
+                        this.addMessage(`${fileName}已上传，请输入您的问题或直接点击发送进行分析`, 'user');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    this.addMessage(`${fileName}已上传，请输入您的问题或直接点击发送进行分析`, 'user');
+                }
+                
+                // 清空文件输入，允许重复上传同一文件
+                event.target.value = '';
+            }
+            
+            addMessage(content, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}-message`;
+                messageDiv.innerHTML = content;
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            showTypingIndicator() {
+                this.typingIndicator.classList.add('active');
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            hideTypingIndicator() {
+                this.typingIndicator.classList.remove('active');
+            }
+        }
+        
+        // 全局函数
+        function selectFunction(functionType) {
+            document.querySelectorAll('.function-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.function-item').classList.add('active');
+            
+            window.tutor.currentFunction = functionType;
+            
+            const functionNames = {
+                'chat': '标准格式对话',
+                'math': '数学标准解答',
+                'physics': '物理标准分析',
+                'chemistry': '化学标准计算',
+                'programming': '编程标准辅导',
+                'language': '语言标准学习'
+            };
+            
+            window.tutor.addMessage(`已切换到${functionNames[functionType]}模式`, 'ai');
+        }
+        
+        function selectPersonality(personality) {
+            document.querySelectorAll('.personality-option').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.closest('.personality-option').classList.add('selected');
+            
+            window.tutor.currentPersonality = personality;
+            
+            const personalityNames = {
+                'professional': '专业严谨',
+                'friendly': '亲切耐心',
+                'strict': '严格要求',
+                'creative': '创新启发'
+            };
+            
+            window.tutor.addMessage(`家教风格已切换为：${personalityNames[personality]}`, 'ai');
+        }
+        
+        // 初始化标准格式AI家教系统
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tutor = new StandardAITutor();
+        });
+    </script>
+</body>
+</html>

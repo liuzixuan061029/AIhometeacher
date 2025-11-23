@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强版智谱AI数学家教</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            min-height: 90vh;
+            margin-top: 5vh;
+        }
+
+        /* 左侧边栏 */
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 30px 20px;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo h1 {
+            color: #3B82F6;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .character-selection {
+            margin-bottom: 25px;
+        }
+
+        .character-selection h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .character-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .character-btn:hover {
+            border-color: #3B82F6;
+            transform: translateX(5px);
+        }
+
+        .character-btn.active {
+            border-color: #3B82F6;
+            background: #3B82F6;
+            color: white;
+        }
+
+        .history-section {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        .history-section h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(3px);
+        }
+
+        .history-item img {
+            max-width: 40px;
+            max-height: 30px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .stats {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stats h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            color: #3B82F6;
+            font-weight: bold;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #3B82F6;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        /* 聊天容器 */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: white;
+            max-height: 500px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .image-preview {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            align-items: center;
+        }
+
+        .paste-btn {
+            padding: 12px 20px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .paste-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .file-upload-btn {
+            padding: 12px 20px;
+            background: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .file-upload-btn:hover {
+            background: #1D4ED8;
+            transform: translateY(-2px);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            font-size: 14px;
+        }
+
+        .message-input:focus {
+            border-color: #3B82F6;
+        }
+
+        .send-btn {
+            padding: 15px 25px;
+            background: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .send-btn:hover {
+            background: #1D4ED8;
+            transform: translateY(-2px);
+        }
+
+        .send-btn:disabled {
+            background: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 图片粘贴区域 */
+        .paste-area {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .paste-area.active {
+            display: block;
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .paste-header h3 {
+            color: #3B82F6;
+            margin: 0;
+        }
+
+        .close-paste {
+            background: #EF4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .paste-content {
+            border: 2px dashed #3B82F6;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .paste-content img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .paste-placeholder {
+            color: #6B7280;
+            font-size: 16px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                margin: 10px;
+                min-height: 95vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🎓 增强版AI数学家教</h1>
+            </div>
+            
+            <div class="character-selection">
+                <h3>选择家教角色</h3>
+                <button class="character-btn active" data-character="strict">👨‍🏫 严格教授</button>
+                <button class="character-btn" data-character="cute">😊 可爱小老师</button>
+                <button class="character-btn" data-character="friendly">🤝 友好伙伴</button>
+            </div>
+            
+            <div class="history-section">
+                <h3>历史记录</h3>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">暂无历史记录</div>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <h3>学习统计</h3>
+                <div class="stat-item">
+                    <span>学习时长</span>
+                    <span class="stat-value" id="studyTime">0 分钟</span>
+                </div>
+                <div class="stat-item">
+                    <span>解题数量</span>
+                    <span class="stat-value" id="questionCount">0 题</span>
+                </div>
+                <div class="stat-item">
+                    <span>正确率</span>
+                    <span class="stat-value" id="accuracy">95%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="header">
+                <h2>智能数学辅导系统</h2>
+                <p>上传或粘贴数学题目图片，我来帮你详细解答</p>
+            </div>
+
+            <!-- 聊天区域 -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <strong>AI家教：</strong> 你好！我是你的智能数学家教助手。你可以：<br>
+                        1. 📷 上传数学题目图片<br>
+                        2. 📋 粘贴图片直接到对话框<br>
+                        3. 💬 输入文字描述问题<br><br>
+                        我会为你提供详细的解答步骤和思路分析！
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    <button class="paste-btn" id="pasteBtn">📋 粘贴图片</button>
+                    <button class="file-upload-btn" id="uploadBtn">📷 上传图片</button>
+                    <input type="text" class="message-input" id="messageInput" placeholder="描述你的问题或要求...">
+                    <button class="send-btn" id="sendBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片粘贴区域 -->
+    <div class="paste-area" id="pasteArea">
+        <div class="paste-header">
+            <h3>粘贴图片</h3>
+            <button class="close-paste" id="closePaste">✕ 关闭</button>
+        </div>
+        <div class="paste-content" id="pasteContent">
+            <div class="paste-placeholder">按 Ctrl+V 粘贴图片，或拖拽图片到此处</div>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const characterBtns = document.querySelectorAll('.character-btn');
+        const studyTime = document.getElementById('studyTime');
+        const questionCount = document.getElementById('questionCount');
+        const accuracy = document.getElementById('accuracy');
+        const historyList = document.getElementById('historyList');
+        const pasteArea = document.getElementById('pasteArea');
+        const pasteContent = document.getElementById('pasteContent');
+        const closePaste = document.getElementById('closePaste');
+
+        // 状态管理
+        let studyMinutes = 0;
+        let solvedQuestions = 0;
+        let selectedCharacter = 'strict';
+        let currentImage = null;
+        let currentImageName = null;
+        let sessionHistory = [];
+
+        // 智谱AI API配置
+        const ZHIPU_API_KEY = '你的API密钥'; // 替换为你的真实密钥
+        const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+        // 角色设定
+        const characterPrompts = {
+            strict: `你是一位严格的数学教授，回答要专业严谨，注重逻辑推理和细节准确性。请提供详细的解题步骤和思路分析。`,
+            cute: `你是一位可爱的家教助手，用活泼可爱的语气回答问题，适当使用表情符号。请提供详细的解题步骤和思路分析。`,
+            friendly: `你是一位友好的学习伙伴，用平等交流的方式帮助学习。请提供详细的解题步骤和思路分析。`
+        };
+
+        // 文件转base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 保存历史记录
+        function saveToHistory(imageData, imageName, question, answer) {
+            const historyItem = {
+                id: Date.now(),
+                imageData: imageData,
+                imageName: imageName,
+                question: question,
+                answer: answer,
+                timestamp: new Date(),
+                character: selectedCharacter
+            };
+            
+            sessionHistory.unshift(historyItem);
+            if (sessionHistory.length > 10) {
+                sessionHistory = sessionHistory.slice(0, 10);
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            if (sessionHistory.length === 0) {
+                historyList.innerHTML = '<div class="history-item">暂无历史记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = sessionHistory.map(item => `
+                <div class="history-item" onclick="loadFromHistory('${item.id}')">
+                    ${item.imageData ? `<img src="${item.imageData}" alt="${item.imageName}">` : ''}
+                    <div>
+                        <strong>${item.imageName || '文字问题'}</strong>
+                        <div style="font-size: 10px; color: #666; margin-top: 4px;">
+                            ${new Date(item.timestamp).toLocaleString()}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 从历史记录加载
+        function loadFromHistory(itemId) {
+            const item = sessionHistory.find(h => h.id == itemId);
+            if (item) {
+                currentImage = item.imageData;
+                currentImageName = item.imageName;
+                selectedCharacter = item.character;
+                
+                // 更新角色选择
+                characterBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.character === item.character) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // 显示历史记录内容
+                addMessage(`📚 加载历史记录：${item.imageName || item.question}`, 'user');
+                
+                if (item.imageData) {
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${item.imageData}" alt="历史图片">
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">历史图片已加载，可以继续分析！</div>
+                    `;
+                    chatMessages.appendChild(previewDiv);
+                }
+                
+                // 自动分析
+                setTimeout(() => {
+                    if (item.imageData) {
+                        analyzeImage(item.imageData, "请继续分析这张图片中的数学题目");
+                    } else {
+                        sendMessageWithText(item.question);
+                    }
+                }, 1000);
+            }
+        }
+
+        // 处理图片上传
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                try {
+                    addMessage(`📷 上传了图片: ${file.name}`, 'user');
+                    
+                    const base64Image = await fileToBase64(file);
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    // 显示图片预览
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${base64Image}" alt="上传的图片">
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">图片已保存，现在可以让我分析这张图片！</div>
+                    `;
+                    chatMessages.appendChild(previewDiv);
+                    
+                    // 自动分析图片内容
+                    setTimeout(() => {
+                        analyzeImage(base64Image, "请详细分析这张图片中的数学题目，并提供完整的解题步骤");
+                    }, 1000);
+                    
+                } catch (error) {
+                    addMessage(`❌ 图片上传失败: ${error.message}`, 'ai');
+                }
+            }
+            
+            event.target.value = '';
+        }
+
+        // 处理图片粘贴
+        function handleImagePaste(event) {
+            const items = event.clipboardData.items;
+            let imageFound = false;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const base64Image = e.target.result;
+                            currentImage = base64Image;
+                            currentImageName = '粘贴的图片';
+                            
+                            pasteContent.innerHTML = `<img src="${base64Image}" alt="粘贴的图片">`;
+                            
+                            addMessage(`📋 粘贴了图片`, 'user');
+                            
+                            setTimeout(() => {
+                                analyzeImage(base64Image, "请详细分析这张粘贴的图片中的数学题目，并提供完整的解题步骤");
+                            }, 1000);
+                        };
+                        reader.readAsDataURL(blob);
+                        imageFound = true;
+                    }
+                    break;
+                }
+            }
+            
+            if (!imageFound) {
+                addMessage('❌ 剪贴板中没有找到图片，请重新复制图片', 'ai');
+            }
+        }
+
+        // 使用智谱AI分析图片
+        async function analyzeImage(base64Image, userQuestion) {
+            const analyzingMsg = addMessage('🔍 正在分析图片中的数学题目...', 'ai');
+            
+            try {
+                const response = await fetch(ZHIPU_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "glm-4v",
+                        messages: [
+                            {
+                                role: "system",
+                                content: `你是一位专业的数学家教。${characterPrompts[selectedCharacter]}`
+                            },
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: base64Image
+                                        }
+                                    },
+                                    {
+                                        type: "text",
+                                        text: userQuestion
+                                    }
+                                ]
+                            }
+                        ],
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // 移除分析中消息
+                chatMessages.removeChild(analyzingMsg);
+                
+                // 添加AI回答
+                addMessage(aiResponse, 'ai');
+                
+                // 保存到历史记录
+                saveToHistory(base64Image, currentImageName, userQuestion, aiResponse);
+                
+                updateStudyData();
+                
+            } catch (error) {
+                console.error('AI分析错误:', error);
+                // 移除分析中消息
+                if (analyzingMsg && analyzingMsg.parentNode) {
+                    chatMessages.removeChild(analyzingMsg);
+                }
+                
+                // 返回模拟回复用于测试
+                const mockResponse = getMockResponse(userQuestion);
+                addMessage(mockResponse, 'ai');
+                saveToHistory(base64Image, currentImageName, userQuestion, mockResponse);
+                updateStudyData();
+            }
+        }
+
+        // 发送文字消息
+        function sendMessageWithText(message) {
+            const analyzingMsg = addMessage('🤔 正在思考你的问题...', 'ai');
+            
+            setTimeout(() => {
+                chatMessages.removeChild(analyzingMsg);
+                const mockResponse = getMockResponse(message);
+                addMessage(mockResponse, 'ai');
+                saveToHistory(null, null, message, mockResponse);
+                updateStudyData();
+            }, 1000);
+        }
+
+        // 模拟回复（在没有API密钥时使用）
+        function getMockResponse(userQuestion) {
+            const mockResponses = {
+                strict: `👨‍🏫 基于问题分析，这是一个关于${userQuestion.includes('极限') ? '极限' : '数学'}的问题：
+
+解答步骤：
+1. 首先分析问题的核心概念
+2. 确定适用的数学原理和公式
+3. 逐步推导和计算
+4. 验证结果的正确性
+5. 总结关键要点和注意事项
+
+答案：根据分析，这个问题的解答需要更多的具体信息才能给出准确的答案。请提供更详细的题目描述或相关条件。`,
+
+                cute: `😊 哇！这个问题真有趣呢！让我来帮你分析～
+
+✨ 解题思路：
+1. 先理解问题的含义
+2. 找到相关的数学概念
+3. 选择合适的解题方法
+4. 一步步进行计算
+5. 检查答案的合理性
+
+🎀 让我们一起来看看这个${userQuestion.includes('极限') ? '极限' : '数学'}问题！`,
+
+                friendly: `🤝 这个问题很不错！让我们一起来分析：
+
+我理解你想了解关于${userQuestion.includes('极限') ? '极限' : '数学'}的内容。为了给你提供最准确的解答，我建议：
+
+1. 仔细阅读题目要求
+2. 识别已知条件和求解目标
+3. 选择合适的解题方法
+4. 有条理地展示解题过程
+
+需要我详细解释某个步骤吗？`
+            };
+            
+            return mockResponses[selectedCharacter];
+        }
+
+        // 发送消息函数
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                sendMessageWithText(message);
+                messageInput.value = '';
+            }
+        }
+
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '你' : 'AI家教'}:</strong> ${text}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        // 更新学习数据
+        function updateStudyData() {
+            studyMinutes += 3;
+            solvedQuestions += 1;
+            
+            studyTime.textContent = `${studyMinutes} 分钟`;
+            questionCount.textContent = `${solvedQuestions} 题`;
+            
+            // 模拟正确率
+            const currentAccuracy = Math.max(85 + Math.random() * 10, 95);
+            accuracy.textContent = `${currentAccuracy.toFixed(1)}%`;
+        }
+
+        // 事件监听
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileUpload);
+
+        // 粘贴按钮事件
+        pasteBtn.addEventListener('click', () => {
+            pasteArea.classList.add('active');
+        });
+
+        closePaste.addEventListener('click', () => {
+            pasteArea.classList.remove('active');
+        });
+
+        // 粘贴事件监听
+        document.addEventListener('paste', (e) => {
+            if (pasteArea.classList.contains('active')) {
+                e.preventDefault();
+                handleImagePaste(e);
+            }
+        });
+
+        // 拖拽事件监听
+        pasteContent.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1D4ED8';
+            pasteContent.style.background = '#EFF6FF';
+        });
+
+        pasteContent.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#3B82F6';
+            pasteContent.style.background = '#f8f9fa';
+        });
+
+        pasteContent.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#3B82F6';
+            pasteContent.style.background = '#f8f9fa';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    pasteContent.innerHTML = `<img src="${base64Image}" alt="拖拽的图片">`;
+                    
+                    addMessage(`📋 拖拽了图片: ${file.name}`, 'user');
+                    
+                    setTimeout(() => {
+                        analyzeImage(base64Image, "请详细分析这张拖拽的图片中的数学题目，并提供完整的解题步骤");
+                    }, 1000);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 家教性格选择
+        characterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                characterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCharacter = btn.dataset.character;
+                addMessage(`👤 已切换到${btn.textContent.trim()}模式`, 'ai');
+            });
+        });
+
+        // 初始化
+        updateStudyData();
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>

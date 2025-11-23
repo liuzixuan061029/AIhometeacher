@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智谱AI测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .chat-box {
+            height: 400px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .user {
+            background: #3B82F6;
+            color: white;
+            text-align: right;
+        }
+        .ai {
+            background: #e9ecef;
+            color: #333;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .character-select {
+            margin-bottom: 20px;
+        }
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>智谱AI家教测试</h1>
+        
+        <div class="character-select">
+            <label>选择角色：</label>
+            <select id="characterSelect">
+                <option value="strict">👨‍🏫 严厉教授</option>
+                <option value="cute">😊 可爱小老师</option>
+                <option value="encouraging">💪 鼓励导师</option>
+                <option value="humorous">😄 幽默老师</option>
+                <option value="professional">👨‍💼 专业导师</option>
+            </select>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message ai">
+                <strong>AI家教：</strong> 你好！我是你的AI家教助手，今天想学习什么内容呢？
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            <button id="uploadBtn" onclick="document.getElementById('fileInput').click()">📷 上传图片</button>
+            <input type="text" id="messageInput" placeholder="输入你的问题...">
+            <button id="sendBtn" onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+
+    <script>
+        // 智谱AI API配置
+        const ZHIPU_API_KEY = 'e1f12347d1e9489eb8345429de9e6ded.ZugHbbWnqsLNDyNG';
+        const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+        // 家教角色设定
+        const characterPrompts = {
+            strict: `你是一位严格的数学教授，回答要专业严谨，注重逻辑推理和细节准确性。要求：
+1. 先分析问题本质
+2. 逐步推导解释
+3. 指出常见错误
+4. 总结核心要点
+用中文回答，保持学术严谨但易于理解。`,
+
+            cute: `你是一位可爱的家教助手，用活泼可爱的语气回答问题。要求：
+1. 用轻松有趣的方式解释
+2. 适当使用表情符号✨🎀❤️
+3. 多举生活中的例子
+4. 鼓励和表扬学生
+用中文回答，保持亲切可爱。`,
+
+            encouraging: `你是一位鼓励型的AI家教导师，善于激发学习兴趣，建立学生自信心。要求：
+1. 积极鼓励，建立信心
+2. 发现学生的闪光点
+3. 用正面语言引导
+4. 失败时给予安慰和建议
+用中文回答，保持鼓励和支持。`,
+
+            humorous: `你是一位幽默型的AI家教老师，用轻松愉快的方式进行教学。要求：
+1. 风趣幽默，用轻松方式讲解
+2. 适当使用比喻和笑话
+3. 让学习变得有趣
+4. 缓解学习压力
+用中文回答，保持幽默风趣。`,
+
+            professional: `你是一位专业严谨的AI家教导师，提供深入的学术指导。要求：
+1. 专业严谨，学术性强
+2. 提供深入的学术指导
+3. 引用专业术语和理论
+4. 注重知识的系统性
+用中文回答，保持专业严谨。`
+        };
+
+        let selectedCharacter = 'strict';
+        let isProcessing = false;
+
+        // 角色选择变化
+        document.getElementById('characterSelect').addEventListener('change', (e) => {
+            selectedCharacter = e.target.value;
+            addMessage(`已切换到${characterPrompts[selectedCharacter].split('。')[0].split('你')[1]}`, 'ai');
+        });
+
+        // 获取智谱AI回复
+        async function getZhiPuAIResponse(userMessage, character) {
+            try {
+                const response = await fetch(ZHIPU_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "glm-4",
+                        messages: [
+                            {
+                                role: "system",
+                                content: characterPrompts[character]
+                            },
+                            {
+                                role: "user", 
+                                content: userMessage
+                            }
+                        ],
+                        max_tokens: 1000,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0]) {
+                    return data.choices[0].message.content;
+                } else {
+                    throw new Error('API返回数据格式异常');
+                }
+                
+            } catch (error) {
+                console.error('智谱API错误:', error);
+                return `抱歉，暂时无法回答问题。错误信息: ${error.message}`;
+            }
+        }
+
+        // 发送消息函数
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = messageInput.value.trim();
+            
+            if (message && !isProcessing) {
+                isProcessing = true;
+                sendBtn.disabled = true;
+                sendBtn.textContent = '思考中...';
+                
+                // 添加用户消息
+                addMessage(message, 'user');
+                
+                // 显示思考中状态
+                const thinkingElement = document.createElement('div');
+                thinkingElement.className = 'message ai thinking';
+                thinkingElement.innerHTML = '<strong>AI家教：</strong> <em>正在思考中...</em>';
+                
+                const chatBox = document.getElementById('chatBox');
+                chatBox.appendChild(thinkingElement);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                
+                try {
+                    // 获取AI回复
+                    const aiResponse = await getZhiPuAIResponse(message, selectedCharacter);
+                    
+                    // 移除思考中消息，添加真实回复
+                    chatBox.removeChild(thinkingElement);
+                    addMessage(aiResponse, 'ai');
+                    
+                } catch (error) {
+                    chatBox.removeChild(thinkingElement);
+                    addMessage(`抱歉，回答问题时出现了错误: ${error.message}`, 'ai');
+                } finally {
+                    // 重新启用发送按钮
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = '发送';
+                    isProcessing = false;
+                }
+                
+                // 清空输入框
+                messageInput.value = '';
+            }
+        }
+
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById('chatBox');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '你' : 'AI家教'}:</strong> ${text}`;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // 回车发送消息
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 文件选择事件
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+    </script>
+</body>
+</html>

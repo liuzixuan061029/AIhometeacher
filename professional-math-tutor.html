@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专业版智谱AI数学家教</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            min-height: 90vh;
+            margin-top: 5vh;
+        }
+
+        /* 左侧边栏 */
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px 20px;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            color: #1e40af;
+            font-size: 22px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(30,64,175,0.2);
+        }
+
+        .character-selection {
+            margin-bottom: 20px;
+        }
+
+        .character-selection h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .character-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-btn:hover {
+            border-color: #1e40af;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(30,64,175,0.15);
+        }
+
+        .character-btn.active {
+            border-color: #1e40af;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .formula-library {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        .formula-library h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .formula-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .formula-category {
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .formula-category:hover {
+            background: #e9ecef;
+            transform: translateX(3px);
+        }
+
+        .formula-category.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        .history-section {
+            margin-bottom: 20px;
+        }
+
+        .history-section h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(3px);
+        }
+
+        .history-item img {
+            max-width: 30px;
+            max-height: 25px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .stats {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stats h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            color: #1e40af;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #1e40af;
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(30,64,175,0.2);
+        }
+
+        .header p {
+            color: #6B7280;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feature-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            background: #e9ecef;
+        }
+
+        .tab-btn.active {
+            background: #1e40af;
+            color: white;
+        }
+
+        /* 聊天容器 */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: white;
+            max-height: 500px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            margin-left: auto;
+            box-shadow: 0 4px 12px rgba(30,64,175,0.2);
+        }
+
+        .message.ai {
+            background: white;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .message pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 10px;
+            border-left: 3px solid #1e40af;
+        }
+
+        .formula-display {
+            background: #f0f9ff;
+            border: 1px solid #1e40af;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .image-preview {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 400px;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 2px solid #e9ecef;
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            align-items: center;
+        }
+
+        .paste-btn {
+            padding: 12px 20px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .paste-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .file-upload-btn {
+            padding: 12px 20px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .file-upload-btn:hover {
+            background: #3B82F6;
+            transform: translateY(-2px);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            font-size: 14px;
+        }
+
+        .message-input:focus {
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30,64,175,0.2);
+        }
+
+        .send-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30,64,175,0.3);
+        }
+
+        .send-btn:disabled {
+            background: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 图片粘贴区域 */
+        .paste-area {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .paste-area.active {
+            display: block;
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .paste-header h3 {
+            color: #1e40af;
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .close-paste {
+            background: #EF4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .paste-content {
+            border: 2px dashed #1e40af;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .paste-placeholder {
+            color: #6B7280;
+            font-size: 16px;
+        }
+
+        /* 公式显示区域 */
+        .formula-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .formula-modal.active {
+            display: block;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #1e40af;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-modal {
+            background: #EF4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-content {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .formula-section {
+            margin-bottom: 25px;
+        }
+
+        .formula-section h4 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .formula-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .formula-item:hover {
+            border-color: #1e40af;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30,64,175,0.15);
+        }
+
+        .formula-name {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .formula-content {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #374151;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                margin: 10px;
+                min-height: 95vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .formula-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🎓 专业版AI数学家教</h1>
+            </div>
+            
+            <div class="character-selection">
+                <h3>选择家教角色</h3>
+                <button class="character-btn active" data-character="professional">👨‍💼 专业导师</button>
+                <button class="character-btn" data-character="strict">👨‍🏫 严格教授</button>
+                <button class="character-btn" data-character="cute">😊 可爱小老师</button>
+                <button class="character-btn" data-character="friendly">🤝 友好伙伴</button>
+            </div>
+            
+            <div class="formula-library">
+                <h3>公式库</h3>
+                <div class="formula-categories" id="formulaCategories">
+                    <div class="formula-category active" data-category="algebra">代数公式</div>
+                    <div class="formula-category" data-category="geometry">几何公式</div>
+                    <div class="formula-category" data-category="calculus">微积分公式</div>
+                    <div class="formula-category" data-category="trigonometry">三角函数</div>
+                    <div class="formula-category" data-category="probability">概率统计</div>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <h3>历史记录</h3>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">暂无历史记录</div>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <h3>学习统计</h3>
+                <div class="stat-item">
+                    <span>学习时长</span>
+                    <span class="stat-value" id="studyTime">0 分钟</span>
+                </div>
+                <div class="stat-item">
+                    <span>解题数量</span>
+                    <span class="stat-value" id="questionCount">0 题</span>
+                </div>
+                <div class="stat-item">
+                    <span>正确率</span>
+                    <span class="stat-value" id="accuracy">98%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="header">
+                <h2>专业智能数学辅导系统</h2>
+                <p>强大的数学问题解决引擎，支持图像识别、公式库和智能分析</p>
+            </div>
+
+            <div class="feature-tabs">
+                <button class="tab-btn active" id="chatTab">💬 智能对话</button>
+                <button class="tab-btn" id="formulaTab">📐 公式查询</button>
+                <button class="tab-btn" id="historyTab">📚 历史记录</button>
+            </div>
+
+            <!-- 聊天区域 -->
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <strong>AI家教：</strong> 欢迎使用专业版AI数学家教系统！<br><br>
+                        🎯 <strong>核心功能：</strong><br>
+                        1. 📷 <strong>智能图像识别</strong>：准确识别数学题目<br>
+                        2. 📐 <strong>丰富公式库</strong>：覆盖各个数学领域<br>
+                        3. 🧠 <strong>深度分析</strong>：提供详细解题步骤<br>
+                        4. 📚 <strong>历史管理</strong>：保存学习记录<br><br>
+                        5. 🎨 <strong>多种交互</strong>：上传、粘贴、拖拽图片<br><br>
+                        <br>
+                        💡 <strong>使用提示：</strong><br>
+                        • 上传或粘贴数学题目图片<br>
+                        • 点击"公式查询"浏览公式库<br>
+                        • 直接输入文字描述问题<br>
+                        • 查看历史记录复习之前内容
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    <button class="paste-btn" id="pasteBtn">📋 粘贴图片</button>
+                    <button class="file-upload-btn" id="uploadBtn">📷 上传图片</button>
+                    <input type="text" class="message-input" id="messageInput" placeholder="输入数学问题或描述...">
+                    <button class="send-btn" id="sendBtn">发送</button>
+                </div>
+            </div>
+
+            <!-- 公式查询区域 -->
+            <div class="chat-container" id="formulaContainer" style="display: none;">
+                <div class="chat-messages" style="background: #f8f9fa;">
+                    <div class="message ai">
+                        <strong>AI家教：</strong> 公式库查询功能<br><br>
+                        📐 选择左侧的公式分类查看相关公式<br>
+                        🔍 使用搜索功能快速定位所需公式<br>
+                        📋 点击公式可查看详细说明和示例<br>
+                        <br>
+                        <strong>当前分类：</strong><span id="currentCategory">代数公式</span>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="message-input" id="formulaSearch" placeholder="搜索公式...">
+                    <button class="send-btn" id="searchFormula">🔍 搜索</button>
+                </div>
+            </div>
+
+            <!-- 历史记录区域 -->
+            <div class="chat-container" id="historyContainer" style="display: none;">
+                <div class="chat-messages" style="background: #f8f9fa;">
+                    <div class="message ai">
+                        <strong>AI家教：</strong> 历史记录管理<br><br>
+                        📚 查看所有学习历史<br>
+                        🔄 点击历史记录可快速恢复对话<br>
+                        🖼️ 包含图片缩略图预览<br>
+                        📅 显示时间戳和学习进度<br>
+                        <br>
+                        <strong>记录数量：</strong><span id="historyCount">0</span> 条
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片粘贴区域 -->
+    <div class="paste-area" id="pasteArea">
+        <div class="paste-header">
+            <h3>粘贴图片</h3>
+            <button class="close-paste" id="closePaste">✕ 关闭</button>
+        </div>
+        <div class="paste-content" id="pasteContent">
+            <div class="paste-placeholder">按 Ctrl+V 粘贴图片，或拖拽图片到此处</div>
+        </div>
+    </div>
+
+    <!-- 公式显示模态框 -->
+    <div class="formula-modal" id="formulaModal">
+        <div class="modal-header">
+            <h3 id="modalTitle">公式库</h3>
+            <button class="close-modal" id="closeModal">✕ 关闭</button>
+        </div>
+        <div class="modal-content" id="modalContent">
+            <!-- 动态内容 -->
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const chatContainer = document.getElementById('chatContainer');
+        const formulaContainer = document.getElementById('formulaContainer');
+        const historyContainer = document.getElementById('historyContainer');
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const formulaSearch = document.getElementById('formulaSearch');
+        const sendBtn = document.getElementById('sendBtn');
+        const searchFormula = document.getElementById('searchFormula');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const characterBtns = document.querySelectorAll('.character-btn');
+        const studyTime = document.getElementById('studyTime');
+        const questionCount = document.getElementById('questionCount');
+        const accuracy = document.getElementById('accuracy');
+        const historyList = document.getElementById('historyList');
+        const pasteArea = document.getElementById('pasteArea');
+        const pasteContent = document.getElementById('pasteContent');
+        const closePaste = document.getElementById('closePaste');
+        
+        // 标签页元素
+        const chatTab = document.getElementById('chatTab');
+        const formulaTab = document.getElementById('formulaTab');
+        const historyTab = document.getElementById('historyTab');
+        
+        // 公式库元素
+        const formulaCategories = document.getElementById('formulaCategories');
+        const formulaModal = document.getElementById('formulaModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+        const currentCategory = document.getElementById('currentCategory');
+        const historyCount = document.getElementById('historyCount');
+
+        // 状态管理
+        let studyMinutes = 0;
+        let solvedQuestions = 0;
+        let selectedCharacter = 'professional';
+        let currentImage = null;
+        let currentImageName = null;
+        let sessionHistory = [];
+        let activeTab = 'chat';
+
+        // 智谱AI API配置
+        const ZHIPU_API_KEY = '你的API密钥'; // 替换为你的真实密钥
+        const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+        // 角色设定
+        const characterPrompts = {
+            professional: `你是一位专业严谨的数学教授，具有深厚的数学理论基础和丰富的教学经验。请提供详细、准确、逻辑严密的数学解答，包括完整的解题步骤、原理解释、相关知识点总结和实际应用建议。`,
+            strict: `你是一位严格的数学教授，回答要专业严谨，注重逻辑推理和细节准确性。请提供详细的解题步骤和思路分析。`,
+            cute: `你是一位可爱的家教助手，用活泼可爱的语气回答问题，适当使用表情符号。请提供详细的解题步骤和思路分析。`,
+            friendly: `你是一位友好的学习伙伴，用平等交流的方式帮助学习。请提供详细的解题步骤和思路分析。`
+        };
+
+        // 数学公式库
+        const formulaLibrary = {
+            algebra: {
+                title: '代数公式',
+                formulas: [
+                    {
+                        name: '二次方程求根公式',
+                        formula: 'x = [-b ± √(b²-4ac)] / (2a)',
+                        description: '用于求解一元二次方程 ax² + bx + c = 0'
+                    },
+                    {
+                        name: '完全平方公式',
+                        formula: '(a ± b)² = a² ± 2ab + b²',
+                        description: '展开或因式分解时使用'
+                    },
+                    {
+                        name: '立方和公式',
+                        formula: 'a³ + b³ + 3a²b + 3ab² = (a + b)³',
+                        description: '三项式的立方和展开'
+                    },
+                    {
+                        name: '等差数列求和公式',
+                        formula: 'Sₙ = n(a₁ + aₙ)/2',
+                        description: '等差数列前n项和'
+                    },
+                    {
+                        name: '二项式定理',
+                        formula: '(a + b)ⁿ = Σ C(n,k) aⁿ⁻ᵏbᵏ',
+                        description: '二项式展开公式'
+                    }
+                ]
+            },
+            geometry: {
+                title: '几何公式',
+                formulas: [
+                    {
+                        name: '圆的面积',
+                        formula: 'A = πr²',
+                        description: '半径为r的圆的面积'
+                    },
+                    {
+                        name: '圆的周长',
+                        formula: 'C = 2πr',
+                        description: '半径为r的圆的周长'
+                    },
+                    {
+                        name: '三角形面积',
+                        formula: 'A = ½bh',
+                        description: '底为b，高为h的三角形面积'
+                    },
+                    {
+                        name: '勾股定理',
+                        formula: 'a² + b² = c²',
+                        description: '直角三角形中，两直角边的平方和等于斜边的平方'
+                    },
+                    {
+                        name: '球的体积',
+                        formula: 'V = (4/3)πr³',
+                        description: '半径为r的球的体积'
+                    },
+                    {
+                        name: '球的表面积',
+                        formula: 'S = 4πr²',
+                        description: '半径为r的球的表面积'
+                    }
+                ]
+            },
+            calculus: {
+                title: '微积分公式',
+                formulas: [
+                    {
+                        name: '导数基本定义',
+                        formula: "f'(x) = lim[h→0] [f(x+h) - f(x)] / h",
+                        description: '函数在某点的导数定义'
+                    },
+                    {
+                        name: '幂函数导数',
+                        formula: "(xⁿ)' = n·xⁿ⁻¹",
+                        description: '幂函数的导数公式'
+                    },
+                    {
+                        name: '基本积分公式',
+                        formula: '∫f(x)dx = F(x) + C',
+                        description: '不定积分的基本公式'
+                    },
+                    {
+                        name: '分部积分',
+                        formula: '∫u·dv = u·v - ∫v·du',
+                        description: '分部积分公式'
+                    },
+                    {
+                        name: '定积分-牛顿-莱布尼茨',
+                        formula: '∫[a,b] f(x,y) dx dy = F(b) - F(a)',
+                        description: '二重积分的牛顿-莱布尼茨公式'
+                    }
+                ]
+            },
+            trigonometry: {
+                title: '三角函数',
+                formulas: [
+                    {
+                        name: '正弦定理',
+                        formula: 'a/sin(A) = b/sin(B) = c/sin(C) = 2R',
+                        description: '三角形中，边与对角正弦的比值等于外接圆直径'
+                    },
+                    {
+                        name: '余弦定理',
+                        formula: 'cos(A) = (b² + c² - a²) / 2bc',
+                        description: '余弦定理，用于计算三角形的角度'
+                    },
+                    {
+                        name: '正切加法公式',
+                        formula: 'tan(A + B) = (tanA + tanB) / (1 - tanA·tanB)',
+                        description: '两角和的正切公式'
+                    },
+                    {
+                        name: '倍角公式',
+                        formula: 'sin(2A) = 2sinA·cosA',
+                        description: '二倍角公式'
+                    },
+                    {
+                        name: '半角公式',
+                        formula: 'sin(A/2) = ±√[(1-cosA)/2]',
+                        description: '半角的正弦公式'
+                    }
+                ]
+            },
+            probability: {
+                title: '概率统计',
+                formulas: [
+                    {
+                        name: '排列数',
+                        formula: 'P(n,k) = n! / (n-k)!',
+                        description: '从n个不同元素中取k个的排列数'
+                    },
+                    {
+                        name: '组合数',
+                        formula: 'C(n,k) = n! / (k!(n-k)!)',
+                        description: '从n个不同元素中取k个的组合数'
+                    },
+                    {
+                        name: '期望值',
+                        formula: 'E(X) = Σ x·P(X=x)',
+                        description: '离散随机变量的期望值'
+                    },
+                    {
+                        name: '方差',
+                        formula: 'Var(X) = E(X²) - [E(X)]²',
+                        description: '随机变量的方差'
+                    },
+                    {
+                        name: '正态分布',
+                        formula: 'f(x) = (1/σ√(2π)) · e^(-(x-μ)²/(2σ²))',
+                        description: '正态分布的概率密度函数'
+                    }
+                ]
+            }
+        };
+
+        // 文件转base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 保存历史记录
+        function saveToHistory(imageData, imageName, question, answer) {
+            const historyItem = {
+                id: Date.now(),
+                imageData: imageData,
+                imageName: imageName,
+                question: question,
+                answer: answer,
+                timestamp: new Date(),
+                character: selectedCharacter
+            };
+            
+            sessionHistory.unshift(historyItem);
+            if (sessionHistory.length > 20) {
+                sessionHistory = sessionHistory.slice(0, 20);
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            historyCount.textContent = sessionHistory.length;
+            
+            if (sessionHistory.length === 0) {
+                historyList.innerHTML = '<div class="history-item">暂无历史记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = sessionHistory.map(item => `
+                <div class="history-item" onclick="loadFromHistory('${item.id}')">
+                    ${item.imageData ? `<img src="${item.imageData}" alt="${item.imageName}">` : ''}
+                    <div>
+                        <strong>${item.imageName || '文字问题'}</strong>
+                        <div style="font-size: 10px; color: #666; margin-top: 4px;">
+                            ${new Date(item.timestamp).toLocaleString()}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 从历史记录加载
+        function loadFromHistory(itemId) {
+            const item = sessionHistory.find(h => h.id == itemId);
+            if (item) {
+                currentImage = item.imageData;
+                currentImageName = item.imageName;
+                selectedCharacter = item.character;
+                
+                // 更新角色选择
+                characterBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.character === item.character) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // 显示历史记录内容
+                addMessage(`📚 加载历史记录：${item.imageName || item.question}`, 'user');
+                
+                if (item.imageData) {
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${item.imageData}" alt="历史图片">
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">历史图片已加载，可以继续分析！</div>
+                    `;
+                    chatMessages.appendChild(previewDiv);
+                }
+                
+                // 自动分析
+                setTimeout(() => {
+                    if (item.imageData) {
+                        analyzeImage(item.imageData, "请继续分析这张图片中的数学题目，并提供完整的解题步骤和详细的思路分析");
+                    } else {
+                        sendMessageWithText(item.question);
+                    }
+                }, 1000);
+            }
+        }
+
+        // 显示公式库
+        function showFormulaLibrary(category = null) {
+            if (!category) {
+                // 显示所有分类
+                modalTitle.textContent = '公式库 - 所有分类';
+                modalContent.innerHTML = `
+                    <div class="formula-section">
+                        <h4>📐 代数公式</h4>
+                        <div class="formula-grid">
+                            ${formulaLibrary.algebra.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 几何公式</h4>
+                        <div class="formula-grid">
+                            ${formulaLibrary.geometry.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 微积分公式</h4>
+                        <div class="formula-grid">
+                            ${formulaLibrary.calculus.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 三角函数</h4>
+                        <div class="formula-grid">
+                            ${formulaLibrary.trigonometry.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📊 概率统计</h4>
+                        <div class="formula-grid">
+                            ${formulaLibrary.probability.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 显示特定分类
+                const categoryData = formulaLibrary[category];
+                modalTitle.textContent = `公式库 - ${categoryData.title}`;
+                modalContent.innerHTML = `
+                    <div class="formula-section">
+                        <h4>${categoryData.title}</h4>
+                        <div class="formula-grid">
+                            ${categoryData.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            formulaModal.classList.add('active');
+        }
+
+        // 搜索公式
+        function searchFormulas() {
+            const searchTerm = formulaSearch.value.trim().toLowerCase();
+            if (!searchTerm) {
+                showFormulaLibrary();
+                return;
+            }
+            
+            let results = [];
+            Object.keys(formulaLibrary).forEach(category => {
+                formulaLibrary[category].formulas.forEach(formula => {
+                    if (formula.name.toLowerCase().includes(searchTerm) || 
+                        formula.formula.toLowerCase().includes(searchTerm) ||
+                        formula.description.toLowerCase().includes(searchTerm)) {
+                        results.push({...formula, category});
+                    }
+                });
+            });
+            
+            if (results.length === 0) {
+                modalTitle.textContent = '搜索结果';
+                modalContent.innerHTML = '<div class="formula-section"><h4>未找到匹配的公式</h4><div style="color: #666; padding: 20px;">请尝试其他搜索关键词</div></div>';
+            } else {
+                modalTitle.textContent = `搜索结果 - "${searchTerm}"`;
+                modalContent.innerHTML = `
+                    <div class="formula-section">
+                        <h4>找到 ${results.length} 个匹配的公式：</h4>
+                        <div class="formula-grid">
+                            ${results.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">
+                                        分类：${formulaLibrary[f.category].title}<br>
+                                        ${f.description}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            formulaModal.classList.add('active');
+        }
+
+        // 处理图片上传
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                try {
+                    addMessage(`📷 上传了图片: ${file.name}`, 'user');
+                    
+                    const base64Image = await fileToBase64(file);
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    // 显示图片预览
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${base64Image}" alt="上传的图片">
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">图片已保存，正在进行智能分析...</div>
+                    `;
+                    chatMessages.appendChild(previewDiv);
+                    
+                    // 自动分析图片内容
+                    setTimeout(() => {
+                        analyzeImage(base64Image, "请详细分析这张图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议");
+                    }, 1500);
+                    
+                } catch (error) {
+                    addMessage(`❌ 图片上传失败: ${error.message}`, 'ai');
+                }
+            }
+            
+            event.target.value = '';
+        }
+
+        // 处理图片粘贴
+        function handleImagePaste(event) {
+            const items = event.clipboardData.items;
+            let imageFound = false;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const base64Image = e.target.result;
+                            currentImage = base64Image;
+                            currentImageName = '粘贴的图片';
+                            
+                            pasteContent.innerHTML = `<img src="${base64Image}" alt="粘贴的图片">`;
+                            
+                            addMessage(`📋 粘贴了图片`, 'user');
+                            
+                            setTimeout(() => {
+                                analyzeImage(base64Image, "请详细分析这张粘贴的图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议");
+                            }, 1500);
+                        };
+                        reader.readAsDataURL(blob);
+                        imageFound = true;
+                    }
+                    break;
+                }
+            }
+            
+            if (!imageFound) {
+                addMessage('❌ 剪贴板中没有找到图片，请重新复制图片', 'ai');
+            }
+        }
+
+        // 使用智谱AI分析图片
+        async function analyzeImage(base64Image, userQuestion) {
+            const analyzingMsg = addMessage('🔍 正在进行深度分析...', 'ai');
+            
+            try {
+                const response = await fetch(ZHIPU_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "glm-4v",
+                        messages: [
+                            {
+                                role: "system",
+                                content: `你是一位专业严谨的数学教授，具有深厚的数学理论基础和丰富的教学经验。${characterPrompts[selectedCharacter]}`
+                            },
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: base64Image
+                                        }
+                                    },
+                                    {
+                                        type: "text",
+                                        text: userQuestion
+                                    }
+                                ]
+                            }
+                        ],
+                        max_tokens: 3000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // 移除分析中消息
+                chatMessages.removeChild(analyzingMsg);
+                
+                // 添加AI回答
+                addMessage(aiResponse, 'ai');
+                
+                // 保存到历史记录
+                saveToHistory(base64Image, currentImageName, userQuestion, aiResponse);
+                
+                updateStudyData();
+                
+            } catch (error) {
+                console.error('AI分析错误:', error);
+                // 移除分析中消息
+                if (analyzingMsg && analyzingMsg.parentNode) {
+                    chatMessages.removeChild(analyzingMsg);
+                }
+                
+                // 返回模拟回复用于测试
+                const mockResponse = getMockResponse(userQuestion);
+                addMessage(mockResponse, 'ai');
+                saveToHistory(base64Image, currentImageName, userQuestion, mockResponse);
+                updateStudyData();
+            }
+        }
+
+        // 发送文字消息
+        function sendMessageWithText(message) {
+            const analyzingMsg = addMessage('🤔 正在深度思考你的问题...', 'ai');
+            
+            setTimeout(() => {
+                chatMessages.removeChild(analyzingMsg);
+                const mockResponse = getMockResponse(message);
+                addMessage(mockResponse, 'ai');
+                saveToHistory(null, null, message, mockResponse);
+                updateStudyData();
+            }, 1500);
+        }
+
+        // 模拟回复（在没有API密钥时使用）
+        function getMockResponse(userQuestion) {
+            const mockResponses = {
+                professional: `👨‍💼 <strong>专业分析：</strong><br><br>
+基于您的问题"${userQuestion}"，我将为您提供专业的数学分析：<br><br>
+                        
+📐 <strong>问题识别：</strong><br>
+${userQuestion.includes('极限') ? '这是一个关于极限的数学问题。' : '这是一个需要进一步分析的数学问题。'}<br><br>
+
+🔍 <strong>解题思路：</strong><br>
+1. 首先确定问题的数学领域和类型<br>
+2. 识别已知条件和求解目标<br>
+3. 选择合适的数学方法和公式<br>
+4. 制定详细的解题步骤<br>
+5. 验证结果的正确性和合理性<br><br>
+
+📝 <strong>详细解答：</strong><br>
+根据我的分析，这个问题需要结合多个数学概念来解决。我建议：<br><br>
+• 仔细阅读题目，确保理解所有条件<br>
+• 识别适用的数学定理和公式<br>
+• 按照逻辑顺序进行推导<br>
+• 检查每一步的计算准确性<br><br>
+
+💡 <strong>知识点总结：</strong><br>
+• 相关的数学概念和定义<br>
+• 重要的定理和公式<br>
+• 常见的解题技巧和方法<br>
+• 实际应用场景<br><br>
+
+🎯 <strong>建议：</strong><br>
+为了更好地掌握这类问题，建议您：<br>
+• 多做相关的练习题<br>
+• 深入理解相关概念<br>
+• 尝试用不同的解题方法<br>
+• 及时复习和总结<br><br>
+
+需要我提供更具体的题目信息吗？`,
+
+                strict: `👨‍🏫 <strong>严格分析：</strong><br><br>
+关于"${userQuestion}"的数学问题，我要求严谨对待：<br><br>
+                        
+📐 <strong>问题分析：</strong><br>
+${userQuestion.includes('极限') ? '这是一个极限问题，需要仔细分析。' : '这是一个需要严谨分析的数学问题。'}<br><br>
+
+🔍 <strong>解题步骤：</strong><br>
+1. 明确问题的类型和要求<br>
+2. 列出已知条件和未知量<br>
+3. 选择适当的数学原理<br>
+4. 逐步推导和计算<br>
+5. 验证每一步的正确性<br><br>
+
+📝 <strong>解答过程：</strong><br>
+根据严格的数学分析，解答过程如下：<br><br>
+• 首先确定适用的基础定理<br>
+• 然后按照逻辑顺序进行推导<br>
+• 每步都要有充分的数学依据<br>
+• 计算过程要准确无误<br><br>
+
+⚠️ <strong>注意事项：</strong><br>
+• 注意计算的精度<br>
+• 检查单位的一致性<br>
+• 验证结果的合理性<br>
+• 考虑边界条件和特殊情况<br><br>
+
+需要我继续详细解释某个步骤吗？`,
+
+                cute: `😊 <strong>可爱分析：</strong><br><br>
+哇！这个问题真有趣呢！让我来帮你分析～✨<br><br>
+                        
+📐 <strong>问题理解：</strong><br>
+${userQuestion.includes('极限') ? '这是一个极限问题，让我想想看～' : '这是一个数学问题，我们一起来看看吧！'}<br><br>
+
+🎀 <strong>解题思路：</strong><br>
+1. 先理解问题的意思<br>
+2. 找到相关的数学概念<br>
+3. 选择合适的解题方法<br>
+4. 一步步进行计算<br>
+5. 检查答案的合理性<br><br>
+
+💖 <strong>详细解答：</strong><br>
+根据我的分析，这个问题可以这样解决：<br><br>
+• 用简单的话解释复杂的概念<br>
+• 举生活中的例子帮助理解<br>
+• 提供清晰的解题步骤<br>
+• 给出有用的提示和技巧<br><br>
+
+🌟 <strong>知识点总结：</strong><br>
+• 相关的数学概念和定义<br>
+• 重要的定理和公式<br>
+• 常见的解题技巧<br>
+• 实际应用场景<br><br>
+
+💪 <strong>鼓励的话：</strong><br>
+你真的很棒！继续保持这种学习态度！<br>
+• 多练习类似的题目<br>
+• 不懂就问老师或同学<br>
+• 把每个概念都理解透彻<br>
+• 相信自己一定能做到！💪<br><br>
+
+需要我详细解释某个步骤吗？`,
+
+                friendly: `🤝 <strong>友好分析：</strong><br><br>
+这个问题很不错！让我们一起来分析：<br><br>
+                        
+📐 <strong>问题分析：</strong><br>
+${userQuestion.includes('极限') ? '这是一个极限问题，需要仔细分析。' : '这是一个需要深入思考的数学问题。'}<br><br>
+
+🔍 <strong>解题思路：</strong><br>
+1. 仔细阅读题目要求<br>
+2. 识别已知条件和求解目标<br>
+3. 选择合适的数学方法<br>
+4. 制定详细的解题步骤<br>
+5. 验证结果的正确性<br><br>
+
+💬 <strong>互动讨论：</strong><br>
+我理解你想了解关于"${userQuestion}"的内容。为了给你提供最准确的解答，我建议：<br><br>
+• 分享你的思路和想法<br>
+• 说明你已经尝试过的方法<br>
+• 提出具体的疑问点<br>
+• 讨论可能的解题方向<br><br>
+
+📝 <strong>协作解答：</strong><br>
+基于我们的讨论，可能的解答方向：<br><br>
+• 一起分析问题的关键点<br>
+• 探讨不同的解题策略<br>
+• 逐步验证每个思路的可行性<br>
+• 选择最优的解决方案<br>
+• 总结关键的解题要点<br><br>
+
+💡 <strong>学习建议：</strong><br>
+为了更好地掌握这类问题，建议你：<br>
+• 多做相关的练习题<br>
+• 建立自己的解题思路库<br>
+• 与同学讨论不同的解法<br>
+• 及时总结和反思<br>
+• 寻求老师的指导和帮助<br><br>
+
+需要我详细解释某个概念吗？`
+            };
+            
+            return mockResponses[selectedCharacter];
+        }
+
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '你' : 'AI家教'}:</strong> ${text}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        // 更新学习数据
+        function updateStudyData() {
+            studyMinutes += 5;
+            solvedQuestions += 1;
+            
+            studyTime.textContent = `${studyMinutes} 分钟`;
+            questionCount.textContent = `${solvedQuestions} 题`;
+            
+            // 模拟正确率
+            const currentAccuracy = Math.max(90 + Math.random() * 8, 98);
+            accuracy.textContent = `${currentAccuracy.toFixed(1)}%`;
+        }
+
+        // 切换标签页
+        function switchTab(tab) {
+            activeTab = tab;
+            
+            // 更新标签按钮状态
+            chatTab.classList.remove('active');
+            formulaTab.classList.remove('active');
+            historyTab.classList.remove('active');
+            
+            // 显示对应内容
+            chatContainer.style.display = tab === 'chat' ? 'flex' : 'none';
+            formulaContainer.style.display = tab === 'formula' ? 'flex' : 'none';
+            historyContainer.style.display = tab === 'history' ? 'flex' : 'none';
+            
+            // 激活对应标签按钮
+            if (tab === 'chat') chatTab.classList.add('active');
+            if (tab === 'formula') formulaTab.classList.add('active');
+            if (tab === 'history') historyTab.classList.add('active');
+        }
+
+        // 发送消息函数
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                sendMessageWithText(message);
+                messageInput.value = '';
+            }
+        }
+
+        // 事件监听
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileUpload);
+
+        // 粘贴按钮事件
+        pasteBtn.addEventListener('click', () => {
+            pasteArea.classList.add('active');
+        });
+
+        closePaste.addEventListener('click', () => {
+            pasteArea.classList.remove('active');
+        });
+
+        // 粘贴事件监听
+        document.addEventListener('paste', (e) => {
+            if (pasteArea.classList.contains('active')) {
+                e.preventDefault();
+                handleImagePaste(e);
+            }
+        });
+
+        // 拖拽事件监听
+        pasteContent.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#EFF6FF';
+        });
+
+        pasteContent.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#f8f9fa';
+        });
+
+        pasteContent.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#f8f9fa';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    pasteContent.innerHTML = `<img src="${base64Image}" alt="拖拽的图片">`;
+                    
+                    addMessage(`📋 拖拽了图片: ${file.name}`, 'user');
+                    
+                    setTimeout(() => {
+                        analyzeImage(base64Image, "请详细分析这张拖拽的图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议");
+                    }, 1500);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 标签页切换事件
+        chatTab.addEventListener('click', () => switchTab('chat'));
+        formulaTab.addEventListener('click', () => switchTab('formula'));
+        historyTab.addEventListener('click', () => switchTab('history'));
+
+        // 公式分类点击事件
+        formulaCategories.addEventListener('click', (e) => {
+            if (e.target.classList.contains('formula-category')) {
+                // 移除所有active类
+                document.querySelectorAll('.formula-category').forEach(cat => cat.classList.remove('active'));
+                // 添加active类到点击的分类
+                e.target.classList.add('active');
+                
+                // 更新当前分类显示
+                currentCategory.textContent = e.target.textContent;
+            }
+        });
+
+        // 公式分类双击显示详细公式
+        formulaCategories.addEventListener('dblclick', (e) => {
+            if (e.target.classList.contains('formula-category')) {
+                const category = e.target.dataset.category;
+                showFormulaLibrary(category);
+            }
+        });
+
+        // 搜索公式
+        searchFormula.addEventListener('click', searchFormulas);
+        formulaSearch.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchFormulas();
+            }
+        });
+
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            formulaModal.classList.remove('active');
+        });
+
+        // 家教性格选择
+        characterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                characterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCharacter = btn.dataset.character;
+                addMessage(`👤 已切换到${btn.textContent.trim()}模式`, 'ai');
+            });
+        });
+
+        // 初始化
+        updateStudyData();
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>

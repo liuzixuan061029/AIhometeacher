@@ -1,0 +1,33 @@
+{
+  "name": "ai-home-tutor",
+  "version": "1.0.0",
+  "description": "AI智能家教系统 - 支持语音识别、图片上传、数学解答等功能",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "ai",
+    "tutor",
+    "education",
+    "math",
+    "voice",
+    "image",
+    "recognition"
+  ],
+  "author": "AI家教系统",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ai-home-tutor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/ai-home-tutor/issues"
+  },
+  "homepage": "https://github.com/your-username/ai-home-tutor#readme"
+}
