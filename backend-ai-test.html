@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后端AI大模型集成测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .chat-section {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: white;
+            min-height: 300px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: #667eea;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .ai-message {
+            background: #f1f1f1;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            border-left: 3px solid #667eea;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.3);
+        }
+
+        .send-button {
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-online {
+            background: #4caf50;
+            color: #2e7d32;
+        }
+
+        .status-offline {
+            background: #f44336;
+            color: #c62828;
+        }
+
+        .status-error {
+            background: #ff9800;
+            color: #e65100;
+        }
+
+        .image-upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .image-upload-area:hover {
+            border-color: #764ba2;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .response-time {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI家教后端API测试</h1>
+            <p>测试DeepSeek AI大模型集成功能</p>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-section">
+                <h2 class="section-title">💬 对话测试</h2>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <div>欢迎使用AI家教后端API测试！请输入您的问题，我将使用DeepSeek AI模型为您解答。</div>
+                        <div class="response-time">系统消息</div>
+                    </div>
+                </div>
+
+                <div class="image-upload-area" id="imageUploadArea">
+                    <div>📷 点击或拖拽图片到这里进行分析</div>
+                    <img id="imagePreview" class="image-preview" alt="图片预览">
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                </div>
+
+                <div class="input-area">
+                    <input type="text" id="messageInput" class="message-input" placeholder="输入您的问题..." />
+                    <button id="sendButton" class="send-button">发送</button>
+                </div>
+            </div>
+
+            <div class="status-section">
+                <h2 class="section-title">📊 API状态</h2>
+                
+                <div id="apiStatus" class="status-indicator status-offline">
+                    <div class="status-dot"></div>
+                    <span>检查中...</span>
+                </div>
+
+                <div id="apiDetails" style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                    <div>模型: <span id="modelInfo">-</span></div>
+                    <div>API URL: <span id="urlInfo">-</span></div>
+                    <div>响应时间: <span id="responseTime">-</span></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button id="checkStatusBtn" class="send-button" style="width: 100%;">检查API状态</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api/deepseek';
+        let currentImageData = null;
+
+        // DOM元素
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const fileInput = document.getElementById('fileInput');
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const apiStatus = document.getElementById('apiStatus');
+        const checkStatusBtn = document.getElementById('checkStatusBtn');
+        const modelInfo = document.getElementById('modelInfo');
+        const urlInfo = document.getElementById('urlInfo');
+        const responseTime = document.getElementById('responseTime');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAPIStatus();
+            setupEventListeners();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // 图片上传
+            imageUploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // 拖拽上传
+            imageUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                imageUploadArea.style.borderColor = '#764ba2';
+            });
+            
+            imageUploadArea.addEventListener('dragleave', () => {
+                imageUploadArea.style.borderColor = '#667eea';
+            });
+            
+            imageUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                imageUploadArea.style.borderColor = '#667eea';
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // 检查状态按钮
+            checkStatusBtn.addEventListener('click', checkAPIStatus);
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message && !currentImageData) return;
+
+            // 显示加载状态
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<span class="loading"></span>发送中...';
+
+            // 添加用户消息
+            if (message) {
+                addMessage(message, 'user');
+            }
+
+            try {
+                const startTime = Date.now();
+                let response;
+
+                if (currentImageData) {
+                    // 发送图片分析请求
+                    response = await fetch(`${API_BASE_URL}/analyze-image`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            imageData: currentImageData,
+                            prompt: message || '请分析这张图片'
+                        })
+                    });
+                } else {
+                    // 发送文本聊天请求
+                    response = await fetch(`${API_BASE_URL}/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            messages: [
+                                { role: 'user', content: message }
+                            ]
+                        })
+                    });
+                }
+
+                const data = await response.json();
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                if (data.success) {
+                    addMessage(data.data.content, 'ai');
+                    updateResponseTime(duration);
+                } else {
+                    addMessage(`错误: ${data.error}`, 'ai', true);
+                }
+
+            } catch (error) {
+                addMessage(`网络错误: ${error.message}`, 'ai', true);
+            } finally {
+                // 重置状态
+                sendButton.disabled = false;
+                sendButton.innerHTML = '发送';
+                messageInput.value = '';
+                clearImageUpload();
+            }
+        }
+
+        // 添加消息到聊天区域
+        function addMessage(content, sender, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            if (isError) {
+                messageDiv.innerHTML = `
+                    <div class="error-message">
+                        <strong>错误:</strong> ${content}
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `<div>${content}</div>`;
+            }
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'response-time';
+            timeDiv.textContent = new Date().toLocaleTimeString();
+            
+            messageDiv.appendChild(timeDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 处理文件选择
+        function handleFileSelect(e) {
+            handleFiles(e.target.files);
+        }
+
+        // 处理文件
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图片文件');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImageData = e.target.result.split(',')[1]; // 去掉data:image/jpeg;base64,前缀
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                imageUploadArea.style.borderColor = '#4caf50';
+                imageUploadArea.querySelector('div').textContent = '✅ 图片已选择，可以发送了';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 清除图片上传
+        function clearImageUpload() {
+            currentImageData = null;
+            imagePreview.style.display = 'none';
+            imageUploadArea.style.borderColor = '#667eea';
+            imageUploadArea.querySelector('div').textContent = '📷 点击或拖拽图片到这里进行分析';
+        }
+
+        // 检查API状态
+        async function checkAPIStatus() {
+            apiStatus.className = 'status-indicator status-offline';
+            apiStatus.innerHTML = '<div class="status-dot"></div><span>检查中...</span>';
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE_URL}/status`);
+                const data = await response.json();
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                if (data.success) {
+                    if (data.data.available) {
+                        apiStatus.className = 'status-indicator status-online';
+                        apiStatus.innerHTML = '<div class="status-dot"></div><span>API可用</span>';
+                    } else {
+                        apiStatus.className = 'status-indicator status-error';
+                        apiStatus.innerHTML = '<div class="status-dot"></div><span>API不可用</span>';
+                    }
+                    
+                    // 更新详细信息
+                    modelInfo.textContent = 'deepseek-vision';
+                    urlInfo.textContent = 'https://api.deepseek.com/v1';
+                    updateResponseTime(duration);
+                    
+                    if (data.data.error) {
+                        addMessage(`API状态信息: ${data.data.error}`, 'ai', true);
+                    }
+                } else {
+                    apiStatus.className = 'status-indicator status-error';
+                    apiStatus.innerHTML = '<div class="status-dot"></div><span>状态检查失败</span>';
+                    addMessage(`状态检查失败: ${data.error}`, 'ai', true);
+                }
+            } catch (error) {
+                apiStatus.className = 'status-indicator status-error';
+                apiStatus.innerHTML = '<div class="status-dot"></div><span>网络错误</span>';
+                addMessage(`网络错误: ${error.message}`, 'ai', true);
+            }
+        }
+
+        // 更新响应时间
+        function updateResponseTime(time) {
+            responseTime.textContent = `${time}ms`;
+        }
+    </script>
+</body>
+</html>

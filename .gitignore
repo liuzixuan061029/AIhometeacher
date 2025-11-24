@@ -1,0 +1,185 @@
+# 依赖
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 构建输出
+build/
+dist/
+*.tgz
+*.tar.gz
+
+# 日志
+logs/
+*.log
+
+# 运行时数据
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# 覆盖率目录
+coverage/
+.nyc_output/
+
+# 依赖目录
+jspm_packages/
+
+# TypeScript 编译输出
+*.tsbuildinfo
+
+# 可选的 npm 缓存目录
+.npm
+
+# 可选的 eslint 缓存
+.eslintcache
+
+# Microbundle 缓存
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# 可选的 REPL 历史
+.node_repl_history
+
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# 测试
+.coverage/
+.jest/
+test-results/
+playwright-report/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 上传文件
+uploads/
+temp/
+tmp/
+
+# 数据库
+*.sqlite
+*.sqlite3
+*.db
+
+# 缓存
+.cache/
+.parcel-cache/
+
+# Docker
+.dockerignore
+
+# 备份文件
+*.bak
+*.backup
+*.old
+
+# 压缩文件
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# 前端特定
+# React
+.eslintcache
+.next/
+out/
+build/
+
+# Vite
+.vite/
+
+# 后端特定
+# Node.js
+lib-cov
+lcov.info
+.grunt
+bower_components
+.lock-wscript
+build/Release
+
+# Python（如果使用）
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# 证书和密钥
+*.pem
+*.key
+*.crt
+*.p12
+
+# 本地配置
+config/local.json
+config/development.json
+config/production.json
+
+# 监控和分析
+.sentry-cli
+.analytics
+
+# 临时文件
+*.tmp
+*.temp
+
+# 编辑器
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/dictionaries
+.idea/shelf
+.idea/contentModel.xml
+.idea/dataSources.ids
+.idea/dataSources.local.xml
+.idea/sqlDataSources.xml
+.idea/dynamic.xml
+.idea/uiDesigner.xml
+
+# 项目特定
+frontend/public/uploads/
+backend/uploads/
+backend/logs/
+scripts/local-config/

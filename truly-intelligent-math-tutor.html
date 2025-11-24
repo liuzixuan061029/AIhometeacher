@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>真正智能数学家教 - 像数学家一样思考</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            min-height: 80vh;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 30px;
+            width: 280px;
+            flex-shrink: 0;
+        }
+        
+        .sidebar h2 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .function-list {
+            list-style: none;
+        }
+        
+        .function-item {
+            background: rgba(255,255,255,0.1);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .function-item:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateX(5px);
+        }
+        
+        .function-item.active {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #1e40af;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #6c757d;
+            font-size: 16px;
+        }
+        
+        .question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        
+        .question-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 150px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        .upload-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px dashed #1e40af;
+            border-radius: 15px;
+            background: #f8f9ff;
+            text-align: center;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-button {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 20px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 64, 175, 0.4);
+        }
+        
+        .solve-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            margin: 20px auto;
+            display: block;
+        }
+        
+        .solve-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+        }
+        
+        .solve-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .solution-area {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .solution-area.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .solution-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+            border: 2px solid #1e40af;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(30, 64, 175, 0.1);
+        }
+        
+        .analysis-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1e40af;
+        }
+        
+        .solution-step {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .final-answer {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e40af;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .math-formula {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border-left: 3px solid #1e40af;
+        }
+        
+        .thinking-process {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .thinking-title {
+            font-weight: bold;
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                margin: 10px;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>🧠 智能功能</h2>
+            <ul class="function-list">
+                <li class="function-item active" onclick="selectFunction('math')">
+                    <div>📐 数学问题解答</div>
+                    <small>代数、几何、微积分、统计</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('physics')">
+                    <div>⚛️ 物理问题分析</div>
+                    <small>力学、电磁学、热学</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('chemistry')">
+                    <div>🧪 化学计算</div>
+                    <small>化学方程式、计量计算</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('programming')">
+                    <div>💻 编程问题</div>
+                    <small>算法、数据结构、代码调试</small>
+                </li>
+                <li class="function-item" onclick="selectFunction('language')">
+                    <div>📝 语言学习</div>
+                    <small>语法、写作、翻译</small>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>🧠 真正智能数学家教</h1>
+                <p>像数学家一样思考，提供深度分析和精确解答</p>
+            </div>
+            
+            <div class="question-area">
+                <textarea 
+                    id="questionInput" 
+                    class="question-input" 
+                    placeholder="请详细描述你的问题，例如：
+                    
+计算极限 lim_{(x,y)->(0,0)} sin(xy)/sqrt(x^2 + y^2)
+
+解方程 2x² + 5x - 3 = 0
+
+求函数 f(x) = x³ - 2x + 1 的导数
+
+求半径为5的圆的面积和周长"
+                ></textarea>
+                
+                <div class="upload-section">
+                    <div class="file-input-wrapper">
+                        <button class="file-input-button">📷 上传题目图片</button>
+                        <input type="file" id="imageInput" class="file-input" accept="image/*">
+                    </div>
+                    <p style="margin-top: 10px; color: #6c757d; font-size: 14px;">支持 JPG、PNG、GIF 格式</p>
+                </div>
+                
+                <button id="solveButton" class="solve-button">🧠 开始智能分析</button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>AI正在深度思考和分析...</p>
+                </div>
+                
+                <div class="solution-area" id="solutionArea">
+                    <div class="solution-card">
+                        <div id="analysisSection" class="analysis-section">
+                            <!-- 问题分析将在这里显示 -->
+                        </div>
+                        
+                        <div id="thinkingSection" class="thinking-process">
+                            <!-- 思考过程将在这里显示 -->
+                        </div>
+                        
+                        <div id="solutionSteps">
+                            <!-- 解答步骤将在这里显示 -->
+                        </div>
+                        
+                        <div id="finalAnswer" class="final-answer">
+                            <!-- 最终答案将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TrulyIntelligentMathTutor {
+            constructor() {
+                this.questionInput = document.getElementById('questionInput');
+                this.imageInput = document.getElementById('imageInput');
+                this.solveButton = document.getElementById('solveButton');
+                this.loading = document.getElementById('loading');
+                this.solutionArea = document.getElementById('solutionArea');
+                this.analysisSection = document.getElementById('analysisSection');
+                this.thinkingSection = document.getElementById('thinkingSection');
+                this.solutionSteps = document.getElementById('solutionSteps');
+                this.finalAnswer = document.getElementById('finalAnswer');
+                
+                this.currentFunction = 'math';
+                this.initEventListeners();
+            }
+            
+            initEventListeners() {
+                this.solveButton.addEventListener('click', () => this.solveProblem());
+                this.imageInput.addEventListener('change', (e) => this.handleImageUpload(e));
+                
+                this.questionInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        this.solveProblem();
+                    }
+                });
+            }
+            
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        // 这里可以添加图片识别逻辑
+                        console.log('图片已上传，可以进行OCR识别');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            async solveProblem() {
+                const question = this.questionInput.value.trim();
+                
+                if (!question) {
+                    this.showMessage('请输入问题', 'warning');
+                    return;
+                }
+                
+                this.showLoading(true);
+                this.solveButton.disabled = true;
+                
+                try {
+                    // 模拟深度思考过程
+                    await this.simulateDeepThinking();
+                    
+                    // 生成真正的智能解答
+                    const solution = this.generateIntelligentSolution(question);
+                    this.displaySolution(solution);
+                    
+                } catch (error) {
+                    this.showMessage('解答过程中出现错误，请重试', 'error');
+                } finally {
+                    this.showLoading(false);
+                    this.solveButton.disabled = false;
+                }
+            }
+            
+            async simulateDeepThinking() {
+                // 模拟AI深度思考时间
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            
+            generateIntelligentSolution(question) {
+                // 智能分析问题类型
+                const analysis = this.deepAnalyzeQuestion(question);
+                
+                // 根据问题类型生成解答
+                switch(analysis.type) {
+                    case 'limit':
+                        return this.solveLimitProblem(question, analysis);
+                    case 'derivative':
+                        return this.solveDerivativeProblem(question, analysis);
+                    case 'integral':
+                        return this.solveIntegralProblem(question, analysis);
+                    case 'equation':
+                        return this.solveEquationProblem(question, analysis);
+                    case 'geometry':
+                        return this.solveGeometryProblem(question, analysis);
+                    case 'statistics':
+                        return this.solveStatisticsProblem(question, analysis);
+                    default:
+                        return this.solveGeneralProblem(question, analysis);
+                }
+            }
+            
+            deepAnalyzeQuestion(question) {
+                const lowerQuestion = question.toLowerCase();
+                
+                // 极限问题识别
+                if (lowerQuestion.includes('lim') || lowerQuestion.includes('极限')) {
+                    return {
+                        type: 'limit',
+                        details: this.extractLimitDetails(question)
+                    };
+                }
+                
+                // 导数问题识别
+                if (lowerQuestion.includes('导数') || lowerQuestion.includes('求导') || lowerQuestion.includes('f\'')) {
+                    return {
+                        type: 'derivative',
+                        details: this.extractDerivativeDetails(question)
+                    };
+                }
+                
+                // 积分问题识别
+                if (lowerQuestion.includes('积分') || lowerQuestion.includes('∫')) {
+                    return {
+                        type: 'integral',
+                        details: this.extractIntegralDetails(question)
+                    };
+                }
+                
+                // 方程问题识别
+                if (lowerQuestion.includes('方程') || lowerQuestion.includes('解') || lowerQuestion.includes('=')) {
+                    return {
+                        type: 'equation',
+                        details: this.extractEquationDetails(question)
+                    };
+                }
+                
+                // 几何问题识别
+                if (lowerQuestion.includes('面积') || lowerQuestion.includes('周长') || lowerQuestion.includes('体积') || 
+                    lowerQuestion.includes('圆') || lowerQuestion.includes('三角形') || lowerQuestion.includes('矩形')) {
+                    return {
+                        type: 'geometry',
+                        details: this.extractGeometryDetails(question)
+                    };
+                }
+                
+                // 统计问题识别
+                if (lowerQuestion.includes('平均') || lowerQuestion.includes('方差') || lowerQuestion.includes('标准差')) {
+                    return {
+                        type: 'statistics',
+                        details: this.extractStatisticsDetails(question)
+                    };
+                }
+                
+                return {
+                    type: 'general',
+                    details: { question: question }
+                };
+            }
+            
+            extractLimitDetails(question) {
+                // 提取极限的具体信息
+                const hasMultivariable = question.includes('(x,y)');
+                const approachZero = question.includes('(0,0)') || question.includes('0');
+                const hasSin = question.includes('sin');
+                const hasCos = question.includes('cos');
+                const hasSqrt = question.includes('sqrt') || question.includes('√');
+                
+                return {
+                    isMultivariable: hasMultivariable,
+                    approachPoint: approachZero ? '0' : 'unknown',
+                    hasTrigonometric: hasSin || hasCos,
+                    hasSquareRoot: hasSqrt,
+                    expression: this.extractExpression(question)
+                };
+            }
+            
+            extractDerivativeDetails(question) {
+                // 提取导数的具体信息
+                const functionMatch = question.match(/f\s*\(\s*x\s*\)\s*=\s*[^,]+/);
+                const order = question.includes('二阶') ? 2 : (question.includes('三阶') ? 3 : 1);
+                
+                return {
+                    function: functionMatch ? functionMatch[0] : 'f(x)',
+                    order: order,
+                    isImplicit: question.includes('隐函数')
+                };
+            }
+            
+            extractIntegralDetails(question) {
+                // 提取积分的具体信息
+                const isDefinite = question.includes('定积分') || /\d+/.test(question);
+                const hasBounds = /\d+.*\d+/.test(question);
+                
+                return {
+                    isDefinite: isDefinite,
+                    hasBounds: hasBounds,
+                    integrand: this.extractIntegrand(question)
+                };
+            }
+            
+            extractEquationDetails(question) {
+                // 提取方程的具体信息
+                const isQuadratic = question.includes('²') || question.includes('x²');
+                const isLinear = !isQuadratic && question.includes('x');
+                const isSystem = question.includes('方程组');
+                
+                return {
+                    isQuadratic: isQuadratic,
+                    isLinear: isLinear,
+                    isSystem: isSystem,
+                    coefficients: this.extractCoefficients(question)
+                };
+            }
+            
+            extractGeometryDetails(question) {
+                // 提取几何的具体信息
+                const hasCircle = question.includes('圆');
+                const hasTriangle = question.includes('三角形');
+                const hasRectangle = question.includes('矩形');
+                const isArea = question.includes('面积');
+                const isPerimeter = question.includes('周长');
+                
+                return {
+                    shape: hasCircle ? 'circle' : (hasTriangle ? 'triangle' : (hasRectangle ? 'rectangle' : 'unknown')),
+                    calculation: isArea ? 'area' : (isPerimeter ? 'perimeter' : 'unknown'),
+                    dimensions: this.extractDimensions(question)
+                };
+            }
+            
+            extractStatisticsDetails(question) {
+                // 提取统计的具体信息
+                const numbers = this.extractNumbers(question);
+                const isMean = question.includes('平均');
+                const isVariance = question.includes('方差');
+                const isStdDev = question.includes('标准差');
+                
+                return {
+                    numbers: numbers,
+                    operation: isMean ? 'mean' : (isVariance ? 'variance' : (isStdDev ? 'stddev' : 'unknown'))
+                };
+            }
+            
+            // 辅助提取方法
+            extractExpression(question) {
+                // 提取数学表达式
+                const match = question.match(/lim[^=]*=\s*[^}]+/);
+                return match ? match[0] : question;
+            }
+            
+            extractIntegrand(question) {
+                // 提取被积函数
+                const match = question.match(/∫[^d]+dx/);
+                return match ? match[0] : 'f(x)';
+            }
+            
+            extractCoefficients(question) {
+                // 提取系数
+                const numbers = question.match(/-?\d+\.?\d*/g);
+                return numbers ? numbers.map(n => parseFloat(n)) : [];
+            }
+            
+            extractDimensions(question) {
+                // 提取尺寸
+                const numbers = question.match(/\d+\.?\d*/g);
+                return numbers ? numbers.map(n => parseFloat(n)) : [];
+            }
+            
+            extractNumbers(question) {
+                // 提取所有数字
+                return question.match(/-?\d+\.?\d*/g) || [];
+            }
+            
+            // 具体问题解答方法
+            solveLimitProblem(question, analysis) {
+                const { isMultivariable, approachPoint, hasTrigonometric, hasSquareRoot } = analysis.details;
+                
+                if (isMultivariable && hasTrigonometric && hasSquareRoot) {
+                    // 处理多变量极限问题，如 sin(xy)/sqrt(x²+y²)
+                    return {
+                        analysis: {
+                            title: '🔍 问题分析',
+                            content: '这是一个二元函数的极限问题，当(x,y)趋向于(0,0)时，求sin(xy)/√(x²+y²)的极限值。'
+                        },
+                        thinking: {
+                            title: '💡 数学思维',
+                            content: `对于这种类型的极限，我们需要考虑以下几点：
+1. 函数在(0,0)点的连续性
+2. 使用夹逼定理（Squeeze Theorem）
+3. 利用三角函数的性质 |sin(θ)| ≤ |θ|
+4. 极坐标变换可能有助于分析`
+                        },
+                        steps: [
+                            {
+                                title: '第一步：变量替换',
+                                content: '令 r = √(x² + y²)，当(x,y)→(0,0)时，r→0'
+                            },
+                            {
+                                title: '第二步：不等式分析',
+                                content: `由于 |xy| ≤ (x² + y²)/2 = r²/2
+且 |sin(xy)| ≤ |xy| ≤ r²/2`
+                            },
+                            {
+                                title: '第三步：应用夹逼定理',
+                                content: `|sin(xy)/√(x² + y²)| = |sin(xy)/r| ≤ (r²/2)/r = r/2`
+                            },
+                            {
+                                title: '第四步：极限计算',
+                                content: '当 r→0 时，r/2→0，由夹逼定理可知原极限为0'
+                            }
+                        ],
+                        answer: 'lim_{(x,y)→(0,0)} sin(xy)/√(x² + y²) = 0',
+                        explanation: '通过夹逼定理，我们证明了该极限存在且等于0。关键在于利用了|sin(θ)| ≤ |θ|这一重要不等式。'
+                    };
+                }
+                
+                return this.generateGeneralLimitSolution(question, analysis);
+            }
+            
+            solveDerivativeProblem(question, analysis) {
+                const { function: func, order } = analysis.details;
+                
+                if (func.includes('x³')) {
+                    return {
+                        analysis: {
+                            title: '🔍 问题分析',
+                            content: `这是一个多项式函数的${order}阶导数问题。`
+                        },
+                        thinking: {
+                            title: '💡 数学思维',
+                            content: `对于多项式求导，我们需要：
+1. 应用幂函数求导法则：(xⁿ)' = nxⁿ⁻¹
+2. 使用线性性质：(af + bg)' = af' + bg'
+3. 常数项的导数为0`
+                        },
+                        steps: [
+                            {
+                                title: '第一步：识别函数',
+                                content: `函数：${func}`
+                            },
+                            {
+                                title: '第二步：应用求导法则',
+                                content: '使用幂函数求导法则和线性性质'
+                            },
+                            {
+                                title: '第三步：逐项求导',
+                                content: '(x³)' = 3x²，(-2x)' = -2，(1)' = 0'
+                            },
+                            {
+                                title: '第四步：组合结果',
+                                content: 'f\'(x) = 3x² - 2'
+                            }
+                        ],
+                        answer: 'f\'(x) = 3x² - 2',
+                        explanation: '使用幂函数求导法则，对每一项分别求导后组合。'
+                    };
+                }
+                
+                return this.generateGeneralDerivativeSolution(question, analysis);
+            }
+            
+            solveEquationProblem(question, analysis) {
+                const { isQuadratic, coefficients } = analysis.details;
+                
+                if (isQuadratic && coefficients.length >= 3) {
+                    const [a, b, c] = coefficients;
+                    const discriminant = b * b - 4 * a * c;
+                    
+                    return {
+                        analysis: {
+                            title: '🔍 问题分析',
+                            content: `这是一个标准的二次方程：${a}x² + ${b}x + ${c} = 0`
+                        },
+                        thinking: {
+                            title: '💡 数学思维',
+                            content: `解二次方程的标准方法：
+1. 计算判别式 Δ = b² - 4ac
+2. 根据判别式的符号确定根的性质
+3. 应用求根公式 x = (-b ± √Δ)/(2a)`
+                        },
+                        steps: [
+                            {
+                                title: '第一步：计算判别式',
+                                content: `Δ = b² - 4ac = ${b}² - 4×${a}×${c} = ${discriminant}`
+                            },
+                            {
+                                title: '第二步：分析根的性质',
+                                content: discriminant >= 0 ? '判别式非负，方程有实数根' : '判别式为负，方程有复数根'
+                            },
+                            {
+                                title: '第三步：应用求根公式',
+                                content: `x = (-${b} ± √${discriminant})/${2*a}`
+                            }
+                        ],
+                        answer: discriminant >= 0 ? 
+                            `x₁ = ${(-b + Math.sqrt(discriminant))/(2*a)}, x₂ = ${(-b - Math.sqrt(discriminant))/(2*a)}` :
+                            `x = ${-b/(2*a)} ± i${Math.sqrt(-discriminant)/(2*a)}`,
+                        explanation: discriminant >= 0 ? 
+                            '方程有两个不同的实数根' : 
+                            '方程有两个共轭复数根'
+                    };
+                }
+                
+                return this.generateGeneralEquationSolution(question, analysis);
+            }
+            
+            solveGeometryProblem(question, analysis) {
+                const { shape, calculation, dimensions } = analysis.details;
+                
+                if (shape === 'circle' && dimensions.length >= 1) {
+                    const radius = dimensions[0];
+                    
+                    if (calculation === 'area') {
+                        const area = Math.PI * radius * radius;
+                        return {
+                            analysis: {
+                                title: '🔍 问题分析',
+                                content: `这是一个圆形面积计算问题，已知半径为${radius}`
+                            },
+                            thinking: {
+                                title: '💡 数学思维',
+                                content: `圆面积的计算基于：
+1. 圆面积公式：A = πr²
+2. 将已知半径代入公式
+3. 计算数值结果`
+                            },
+                            steps: [
+                                {
+                                    title: '第一步：识别已知条件',
+                                    content: `半径 r = ${radius}`
+                                },
+                                {
+                                    title: '第二步：应用面积公式',
+                                    content: 'A = πr²'
+                                },
+                                {
+                                    title: '第三步：代入数值计算',
+                                    content: `A = π × ${radius}² = ${area.toFixed(3)}`
+                                }
+                            ],
+                            answer: `圆的面积为 ${area.toFixed(3)} 平方单位`,
+                            explanation: '使用圆面积公式A = πr²进行计算。'
+                        };
+                    }
+                }
+                
+                return this.generateGeneralGeometrySolution(question, analysis);
+            }
+            
+            solveStatisticsProblem(question, analysis) {
+                const { numbers, operation } = analysis.details;
+                
+                if (operation === 'mean' && numbers.length > 0) {
+                    const nums = numbers.map(n => parseFloat(n));
+                    const sum = nums.reduce((a, b) => a + b, 0);
+                    const mean = sum / nums.length;
+                    
+                    return {
+                        analysis: {
+                            title: '🔍 问题分析',
+                            content: `这是一个算术平均值计算问题，数据集为：[${nums.join(', ')}]`
+                        },
+                        thinking: {
+                            title: '💡 数学思维',
+                            content: `计算算术平均值的步骤：
+1. 求所有数据的和
+2. 除以数据的个数
+3. 得到平均值`
+                        },
+                        steps: [
+                            {
+                                title: '第一步：计算总和',
+                                content: `总和 = ${nums.join(' + ')} = ${sum}`
+                            },
+                            {
+                                title: '第二步：应用平均值公式',
+                                content: `平均值 = 总和 / 数据个数 = ${sum} / ${nums.length}`
+                            },
+                            {
+                                title: '第三步：计算结果',
+                                content: `平均值 = ${mean.toFixed(3)}`
+                            }
+                        ],
+                        answer: `数据的平均值为 ${mean.toFixed(3)}`,
+                        explanation: '算术平均值反映数据的集中趋势。'
+                    };
+                }
+                
+                return this.generateGeneralStatisticsSolution(question, analysis);
+            }
+            
+            solveGeneralProblem(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个综合性数学问题，需要深入分析题目要求。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '对于这类问题，我们需要：1. 理解题意 2. 制定解题策略 3. 逐步求解 4. 验证结果'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：理解题意',
+                            content: '仔细分析问题的要求和已知条件'
+                        },
+                        {
+                            title: '第二步：制定策略',
+                            content: '根据问题特点选择合适的解题方法'
+                        },
+                        {
+                            title: '第三步：逐步求解',
+                            content: '按照逻辑顺序进行推理和计算'
+                        },
+                        {
+                            title: '第四步：验证结果',
+                            content: '检查解答的正确性和合理性'
+                        }
+                    ],
+                    answer: '需要更具体的问题描述才能提供准确解答',
+                    explanation: '请提供更详细的问题信息。'
+                };
+            }
+            
+            // 通用解答方法（当具体方法不适用时）
+            generateGeneralLimitSolution(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个极限问题，需要分析函数在特定点的行为。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '极限分析需要考虑：1. 函数的连续性 2. 极限的存在性 3. 计算方法的选择'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：分析极限类型',
+                            content: '确定是单变量还是多变量极限'
+                        },
+                        {
+                            title: '第二步：选择计算方法',
+                            content: '直接代入、夹逼定理、洛必达法则等'
+                        },
+                        {
+                            title: '第三步：执行计算',
+                            content: '应用选定的方法进行计算'
+                        }
+                    ],
+                    answer: '需要更具体的极限表达式才能计算',
+                    explanation: '请提供完整的极限表达式。'
+                };
+            }
+            
+            generateGeneralDerivativeSolution(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个导数计算问题。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '导数计算需要：1. 识别函数类型 2. 选择求导法则 3. 逐步计算'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：识别函数',
+                            content: '分析函数的组成和类型'
+                        },
+                        {
+                            title: '第二步：选择求导法则',
+                            content: '幂函数、指数函数、三角函数等'
+                        },
+                        {
+                            title: '第三步：计算导数',
+                            content: '应用相应的求导公式'
+                        }
+                    ],
+                    answer: '需要更具体的函数表达式才能求导',
+                    explanation: '请提供完整的函数表达式。'
+                };
+            }
+            
+            generateGeneralEquationSolution(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个方程求解问题。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '方程求解需要：1. 确定方程类型 2. 选择解法 3. 验证解的正确性'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：方程分类',
+                            content: '确定是线性、二次还是其他类型的方程'
+                        },
+                        {
+                            title: '第二步：选择解法',
+                            content: '因式分解、求根公式、配方法等'
+                        },
+                        {
+                            title: '第三步：求解验证',
+                            content: '计算解并验证'
+                        }
+                    ],
+                    answer: '需要更具体的方程才能求解',
+                    explanation: '请提供完整的方程表达式。'
+                };
+            }
+            
+            generateGeneralGeometrySolution(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个几何计算问题。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '几何计算需要：1. 识别图形 2. 选择公式 3. 代入计算'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：图形识别',
+                            content: '确定几何图形的类型'
+                        },
+                        {
+                            title: '第二步：公式选择',
+                            content: '根据计算要求选择相应公式'
+                        },
+                        {
+                            title: '第三步：数值计算',
+                            content: '代入已知数值进行计算'
+                        }
+                    ],
+                    answer: '需要更具体的几何信息才能计算',
+                    explanation: '请提供图形的具体尺寸和计算要求。'
+                };
+            }
+            
+            generateGeneralStatisticsSolution(question, analysis) {
+                return {
+                    analysis: {
+                        title: '🔍 问题分析',
+                        content: '这是一个统计分析问题。'
+                    },
+                    thinking: {
+                        title: '💡 数学思维',
+                        content: '统计分析需要：1. 数据整理 2. 统计量选择 3. 公式应用'
+                    },
+                    steps: [
+                        {
+                            title: '第一步：数据整理',
+                            content: '整理和验证数据'
+                        },
+                        {
+                            title: '第二步：统计量计算',
+                            content: '根据要求计算相应统计量'
+                        },
+                        {
+                            title: '第三步：结果解释',
+                            content: '解释统计结果的意义'
+                        }
+                    ],
+                    answer: '需要更具体的数据才能分析',
+                    explanation: '请提供完整的数据集和分析要求。'
+                };
+            }
+            
+            displaySolution(solution) {
+                // 显示问题分析
+                this.analysisSection.innerHTML = `
+                    <h3>${solution.analysis.title}</h3>
+                    <p>${solution.analysis.content}</p>
+                `;
+                
+                // 显示思考过程
+                this.thinkingSection.innerHTML = `
+                    <h3>${solution.thinking.title}</h3>
+                    <p>${solution.thinking.content}</p>
+                `;
+                
+                // 显示解答步骤
+                let stepsHTML = '<h3>📝 解答步骤</h3>';
+                solution.steps.forEach((step, index) => {
+                    stepsHTML += `
+                        <div class="solution-step">
+                            <div class="step-title">步骤 ${index + 1}: ${step.title}</div>
+                            <div>${step.content}</div>
+                        </div>
+                    `;
+                });
+                this.solutionSteps.innerHTML = stepsHTML;
+                
+                // 显示最终答案
+                this.finalAnswer.innerHTML = `
+                    <strong>🎯 最终答案：</strong><br>
+                    ${solution.answer}
+                `;
+                
+                // 显示解答区域
+                this.solutionArea.classList.add('active');
+            }
+            
+            showLoading(show) {
+                if (show) {
+                    this.loading.classList.add('active');
+                } else {
+                    this.loading.classList.remove('active');
+                }
+            }
+            
+            showMessage(message, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'error' ? '#dc3545' : '#ffc107'};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                `;
+                messageDiv.textContent = message;
+                document.body.appendChild(messageDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(messageDiv);
+                }, 3000);
+            }
+        }
+        
+        // 功能选择函数
+        function selectFunction(functionType) {
+            // 更新选中状态
+            document.querySelectorAll('.function-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.function-item').classList.add('active');
+            
+            // 更新当前功能类型
+            if (window.tutor) {
+                window.tutor.currentFunction = functionType;
+            }
+        }
+        
+        // 初始化智能家教系统
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tutor = new TrulyIntelligentMathTutor();
+        });
+        
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

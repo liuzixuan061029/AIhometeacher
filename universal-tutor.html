@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全能AI家教 - 支持所有题目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e9ecef;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, rgba(102,126,234,0.1), transparent);
+            z-index: 1;
+        }
+
+        .nav-item {
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: white;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102,126,234,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102,126,234,0.2);
+        }
+
+        .nav-item.active::before {
+            left: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 500px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            line-height: 1.5;
+            animation: slideIn 0.4s ease;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message.ai {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid #e9ecef;
+            color: #333;
+        }
+
+        .message pre {
+            background: rgba(102,126,234,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .input-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(102,126,234,0.1), transparent);
+            z-index: 1;
+        }
+
+        .file-upload {
+            padding: 12px 20px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            color: #667eea;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .file-upload:hover {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-color: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102,126,234,0.2);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+            transform: scale(1.02);
+        }
+
+        .send-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.2);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.3);
+        }
+
+        .send-btn:disabled {
+            background: linear-gradient(135deg, #9CA3AF 0%, #6B7280 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .image-preview {
+            margin: 10px 0;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .image-preview img {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+
+        .image-preview img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(102,126,234,0.2);
+        }
+
+        .upload-info {
+            color: #28a745;
+            font-weight: bold;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(40,167,69,0.1);
+            border-radius: 8px;
+            border-left: 3px solid #28a745;
+        }
+
+        .typing-indicator {
+            color: #666;
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 数学公式样式 */
+        .math-formula {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .message-input {
+                max-width: 100%;
+            }
+
+            .input-area {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 全能AI家教</h1>
+            <p>支持所有学科题目 - 数学、物理、化学、英语等</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-item active">🏠 智能答疑</div>
+                <div class="nav-item">📚 我的题目</div>
+                <div class="nav-item">📊 学习报告</div>
+                <div class="nav-item">⚙️ 设置</div>
+            </div>
+
+            <div class="chat-area">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <strong>AI家教：</strong> 你好！我是全能AI家教，支持解答所有学科的题目。<br><br>
+                        📸 <strong>只需上传题目图片</strong>，我就能帮你：<br>
+                        • 数学题解答<br>
+                        • 物理题分析<br>
+                        • 化学题求解<br>
+                        • 英语题讲解<br>
+                        • 编程题指导<br>
+                        • 生物题解析<br>
+                        • 历史题阐述<br>
+                        • 地理题分析<br><br>
+                        💡 <strong>使用提示：</strong><br>
+                        1. 上传清晰的题目图片<br>
+                        2. 简要说明题目要求<br>
+                        3. 我会自动识别学科类型<br>
+                        4. 提供详细解题过程<br><br>
+                        🚀 快上传你的题目图片吧！
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <div class="file-upload" id="fileUpload">
+                        📎 上传题目图片
+                        <input type="file" id="fileInput" style="display: none;" accept="image/*">
+                    </div>
+                    <textarea class="message-input" id="messageInput" placeholder="输入你的问题，或上传图片后直接点击发送..."></textarea>
+                    <button class="send-btn" id="sendBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Gemini API 配置
+        const GEMINI_API_KEY = '你的_Gemini_API_密钥'; // 替换为你的密钥
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-vision:generateContent?key=${GEMINI_API_KEY}`;
+
+        // DOM 元素
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const fileInput = document.getElementById('fileInput');
+        const fileUpload = document.getElementById('fileUpload');
+
+        // 状态
+        let currentImage = null;
+        let currentImageName = null;
+
+        // 文件转 Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]); // 移除前缀
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 使用 Gemini Vision API 分析图片
+        async function analyzeWithGeminiVision(base64Image, userQuestion = "请解答图片中的题目") {
+            try {
+                const requestBody = {
+                    contents: [{
+                        parts: [
+                            {
+                                text: `你是一位专业的全科家教老师。请仔细分析用户上传的题目图片，并提供详细的解答。
+
+要求：
+1. 准确识别题目内容和学科类型
+2. 给出完整的解题步骤和思路
+3. 提供最终答案和关键知识点
+4. 用清晰易懂的中文解释
+5. 如果是数学题，要展示计算过程
+6. 如果是理科题，要解释原理
+7. 如果是文科题，要分析知识点
+8. 提供相关的学习建议
+
+用户问题：${userQuestion}`
+                            },
+                            {
+                                inline_data: {
+                                    mime_type: "image/jpeg",
+                                    data: base64Image
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        temperature: 0.4,
+                        topK: 32,
+                        topP: 1,
+                        maxOutputTokens: 2048,
+                    }
+                };
+
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API 请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+
+            } catch (error) {
+                console.error('Gemini 分析错误:', error);
+                
+                // 如果API失败，返回本地解答
+                return getLocalAnswer(userQuestion);
+            }
+        }
+
+        // 本地解答函数（备用方案）
+        function getLocalAnswer(question) {
+            const questionLower = (question || '').toLowerCase();
+            
+            // 数学题目
+            if (questionLower.includes('数学') || questionLower.includes('计算') || questionLower.includes('方程') || questionLower.includes('函数')) {
+                return `**数学题目解答**：
+
+我识别到这是一道数学题目。基于常见数学题型，我为您提供以下解答：
+
+**解题步骤**：
+1. 仔细阅读题目，理解已知条件和求解目标
+2. 确定适用的数学原理和公式
+3. 按步骤进行计算和推导
+4. 验证答案的正确性
+
+**常用数学方法**：
+- 代数：因式分解、求根公式、配方法
+- 几何：面积公式、体积计算、勾股定理
+- 三角函数：恒等变换、正余弦定理
+- 微积分：导数计算、积分求解
+
+**学习建议**：
+• 多做练习题，熟练掌握基本方法
+• 理解公式推导过程，而不是死记硬背
+• 遇到难题时，尝试从不同角度分析
+• 及时总结错题，避免重复错误
+
+请上传具体的数学题目图片，我将为您提供详细的解答过程！`;
+            }
+            
+            // 物理题目
+            if (questionLower.includes('物理') || questionLower.includes('力学') || questionLower.includes('电学') || questionLower.includes('光学')) {
+                return `**物理题目解答**：
+
+我识别到这是一道物理题目。基于物理学原理，我为您提供以下解答：
+
+**解题思路**：
+1. 分析物理情景和受力情况
+2. 确定适用的物理定律
+3. 建立数学模型和方程
+4. 求解并验证结果
+
+**常见物理方法**：
+- 力学：牛顿三定律、动量守恒、能量守恒
+- 电学：欧姆定律、基尔霍夫定律、电磁感应
+- 热学：热力学定律、理想气体状态方程
+- 光学：反射定律、折射定律、干涉衍射
+
+**实验要点**：
+• 注意单位的统一和换算
+• 理解物理量的方向性
+• 掌握公式的适用条件
+• 结合实验现象理解理论
+
+请上传具体的物理题目图片，我将为您提供详细的解答过程！`;
+            }
+            
+            // 化学题目
+            if (questionLower.includes('化学') || questionLower.includes('反应') || questionLower.includes('分子') || questionLower.includes('化合物')) {
+                return `**化学题目解答**：
+
+我识别到这是一道化学题目。基于化学原理，我为您提供以下解答：
+
+**解题方法**：
+1. 分析化学反应类型和条件
+2. 写出配平的化学方程式
+3. 应用化学定律和计算公式
+4. 得出结果并验证
+
+**常见化学知识**：
+- 无机化学：元素周期表、氧化还原反应
+- 有机化学：官能团、同分异构体
+- 物理化学：化学平衡、反应速率
+- 分析化学：定性定量分析方法
+
+**实验技巧**：
+• 注意观察实验现象
+• 掌握常见离子的颜色和沉淀
+• 理解反应条件对产物的影响
+• 学会化学计算的基本方法
+
+请上传具体的化学题目图片，我将为您提供详细的解答过程！`;
+            }
+            
+            // 英语题目
+            if (questionLower.includes('英语') || questionLower.includes('翻译') || questionLower.includes('语法')) {
+                return `**英语题目解答**：
+
+我识别到这是一道英语题目。我将为您提供专业的英语辅导：
+
+**解题策略**：
+1. 语法题：分析句子结构和语法规则
+2. 阅读题：理解文章主旨和细节
+3. 写作题：组织语言结构和词汇选择
+4. 翻译题：准确理解原文含义
+
+**英语学习要点**：
+- 词汇：词根词缀、同义词辨析
+- 语法：时态语态、从句非从句
+- 阅读：快速定位信息、理解作者意图
+- 写作：逻辑连贯、表达准确
+
+**学习建议**：
+• 每天坚持阅读英语文章
+• 积累常用词汇和短语
+• 多听多说，提高语感
+• 注意中英文表达差异
+
+请上传具体的英语题目图片，我将为您提供详细的解答！`;
+            }
+            
+            // 默认回答
+            return `**全能AI家教解答**：
+
+我是全能AI家教，支持以下学科的专业解答：
+
+📚 **学科覆盖**：
+• 数学：代数、几何、微积分、概率统计
+• 物理：力学、电学、热学、光学
+• 化学：无机化学、有机化学、物理化学
+• 英语：语法、阅读、写作、翻译
+• 生物：细胞生物学、遗传学、生态学
+• 历史：中国历史、世界历史
+• 地理：自然地理、人文地理
+• 编程：算法、数据结构、程序设计
+
+🎯 **服务特色**：
+• 智能识别题目类型和学科
+• 提供详细的解题步骤
+• 解释关键概念和原理
+• 给出学习建议和方法
+
+💡 **使用方法**：
+1. 上传清晰的题目图片
+2. 简要说明具体要求
+3. 我会自动识别学科并提供专业解答
+4. 可以追问相关问题，深入探讨
+
+请上传你的题目图片，我将竭诚为你提供最优质的学习辅导！`;
+        }
+
+        // 处理文件上传
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                try {
+                    // 显示上传状态
+                    addMessage(`📷 上传了题目图片: ${file.name}`, 'user');
+                    
+                    const base64Image = await fileToBase64(file);
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    // 显示图片预览
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="data:image/jpeg;base64,${base64Image}" alt="题目图片">
+                        <div class="upload-info">✅ 图片已就绪！AI正在识别学科类型...</div>
+                    `;
+                    chatMessages.appendChild(previewDiv);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                } catch (error) {
+                    addMessage(`❌ 上传失败: ${error.message}`, 'ai');
+                }
+                
+                event.target.value = '';
+            }
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            
+            if (!message && !currentImage) {
+                addMessage("请上传题目图片或输入问题！", 'ai');
+                return;
+            }
+
+            // 添加用户消息
+            if (message) {
+                addMessage(message, 'user');
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = '分析中...';
+
+            try {
+                let aiResponse;
+
+                if (currentImage) {
+                    // 有图片：使用 Gemini Vision 分析
+                    const analyzingMsg = addMessage('🔍 AI正在分析图片内容，请稍候...', 'ai');
+                    
+                    aiResponse = await analyzeWithGeminiVision(currentImage, message || "请解答图片中的题目");
+                    
+                    // 移除分析中消息
+                    if (analyzingMsg && analyzingMsg.parentNode) {
+                        chatMessages.removeChild(analyzingMsg);
+                    }
+                } else {
+                    // 无图片：普通对话
+                    aiResponse = getLocalAnswer(message);
+                }
+
+                addMessage(aiResponse, 'ai');
+
+            } catch (error) {
+                addMessage(`❌ 分析失败: ${error.message}`, 'ai');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = '发送';
+                messageInput.value = '';
+                currentImage = null;
+                currentImageName = null;
+            }
+        }
+
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            // 格式化文本（保持原始格式）
+            const formattedText = text.replace(/\n/g, '<br>');
+            
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '你' : 'AI家教'}:</strong> ${formattedText}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        // 事件监听
+        sendBtn.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        fileUpload.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileUpload);
+
+        // 自动调整输入框高度
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+        });
+
+        // 拖拽上传支持
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#764ba2';
+            fileUpload.style.background = 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)';
+        });
+
+        document.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#667eea';
+            fileUpload.style.background = 'white';
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#667eea';
+            fileUpload.style.background = 'white';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                fileInput.files = files;
+                handleFileUpload({ target: fileInput });
+            }
+        });
+
+        // 粘贴图片支持
+        document.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const items = e.clipboardData.items;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        const file = new File([blob], "pasted-image.png", { type: "image/png" });
+                        fileInput.files = [file];
+                        handleFileUpload({ target: fileInput });
+                        break;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

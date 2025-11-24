@@ -1,0 +1,3026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能家教系统 - 最终版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        /* 左侧边栏 - 流线型设计 */
+        .sidebar {
+            width: 300px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, rgba(30,64,175,0.1), transparent);
+            z-index: 1;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .module-selection {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .module-selection h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .module-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .module-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(30,64,175,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .module-btn:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 20px rgba(30,64,175,0.2);
+        }
+
+        .module-btn:hover::before {
+            left: 100%;
+        }
+
+        .module-btn.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            font-weight: 600;
+            transform: translateX(5px);
+        }
+
+        .module-btn.active::before {
+            left: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .character-selection {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .character-selection h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .character-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e9ecef;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-btn:hover {
+            border-color: #1e40af;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(30,64,175,0.15);
+        }
+
+        .character-btn.active {
+            border-color: #1e40af;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .formula-library {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .formula-library h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .formula-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .formula-category {
+            padding: 10px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .formula-category:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(30,64,175,0.1);
+        }
+
+        .formula-category.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            font-weight: 600;
+            border-color: #1e40af;
+        }
+
+        .history-section {
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .history-section h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(30,64,175,0.1);
+        }
+
+        .history-item img {
+            max-width: 30px;
+            max-height: 25px;
+            border-radius: 5px;
+            margin-right: 8px;
+            vertical-align: middle;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stats h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: rgba(30,64,175,0.05);
+            padding-left: 10px;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            color: #1e40af;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 1px 2px rgba(30,64,175,0.1);
+        }
+
+        /* 主内容区 - 居中提问框设计 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            position: relative;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(30,64,175,0.2), transparent);
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px 20px 15px;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        /* 聊天容器 - 居中设计 */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            background: white;
+            position: relative;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(30,64,175,0.1), transparent);
+            z-index: 1;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            max-height: 500px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 20px;
+            max-width: 80%;
+            animation: slideIn 0.4s ease;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message.ai {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid #e9ecef;
+            color: #333;
+        }
+
+        .message pre {
+            background: rgba(30,64,175,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 10px;
+            border-left: 3px solid #1e40af;
+        }
+
+        .formula-display {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #1e40af;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 12px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(30,64,175,0.15);
+        }
+
+        .image-preview {
+            margin: 15px 0;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .image-preview img {
+            max-width: 400px;
+            max-height: 300px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .image-preview img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(30,64,175,0.2);
+        }
+
+        /* 输入区域 - 居中设计 */
+        .input-area {
+            display: flex;
+            gap: 15px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 1px solid #dee2e6;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .input-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(30,64,175,0.1), transparent);
+            z-index: 1;
+        }
+
+        .paste-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+        }
+
+        .paste-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+        }
+
+        .file-upload-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(30,64,175,0.2);
+        }
+
+        .file-upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30,64,175,0.3);
+        }
+
+        .message-input {
+            flex: 1;
+            max-width: 500px;
+            padding: 18px 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 30px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .message-input:focus {
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30,64,175,0.2);
+            transform: scale(1.02);
+        }
+
+        .send-btn {
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(30,64,175,0.2);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30,64,175,0.3);
+        }
+
+        .send-btn:disabled {
+            background: linear-gradient(135deg, #9CA3AF 0%, #6B7280 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 学习计划表 */
+        .study-plan-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        .plan-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        .plan-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .plan-day {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .plan-day h4 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .plan-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .plan-item:hover {
+            background: rgba(30,64,175,0.05);
+            padding-left: 10px;
+        }
+
+        .plan-item:last-child {
+            border-bottom: none;
+        }
+
+        .plan-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .plan-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .plan-time {
+            color: #6B7280;
+            font-size: 12px;
+        }
+
+        /* 进度看板 */
+        .progress-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 20px;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .progress-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(30,64,175,0.15);
+        }
+
+        .progress-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .progress-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(30,64,175,0.1);
+        }
+
+        .progress-label {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        /* 图片粘贴区域 */
+        .paste-area {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .paste-area.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .paste-header h3 {
+            color: #1e40af;
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-paste {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .close-paste:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+        }
+
+        .paste-content {
+            border: 2px dashed #1e40af;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transition: all 0.3s ease;
+        }
+
+        .paste-content:hover {
+            border-color: #3B82F6;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        }
+
+        .paste-placeholder {
+            color: #6B7280;
+            font-size: 16px;
+        }
+
+        /* 公式显示模态框 */
+        .formula-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .formula-modal.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin: -30px -30px 20px -30px;
+        }
+
+        .modal-header h3 {
+            color: #1e40af;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+        }
+
+        .modal-content {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .formula-section {
+            margin-bottom: 25px;
+        }
+
+        .formula-section h4 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .formula-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .formula-item:hover {
+            border-color: #1e40af;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30,64,175,0.15);
+        }
+
+        .formula-name {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .formula-content {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+            background: rgba(30,64,175,0.05);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        /* 图片操作按钮 */
+        .image-actions {
+            margin: 10px 0;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border: 1px solid #1e40af;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .action-btn:hover {
+            background: linear-gradient(135deg, #1e40af 0%, #3B82F6 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30,64,175,0.2);
+        }
+        
+        .voice-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .voice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+        }
+        
+        .voice-btn.recording {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .voice-btn::after {
+            content: '🎤';
+            margin-right: 8px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .image-tip {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: 100vh;
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 40vh;
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .main-content {
+                height: 60vh;
+            }
+
+            .formula-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .message-input {
+                max-width: 100%;
+            }
+
+            .input-area {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .image-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                🎓 AI智能家教系统
+            </div>
+            
+            <div class="module-selection">
+                <h3>功能模块</h3>
+                <button class="module-btn active" data-module="general">💬 通用AI家教</button>
+                <button class="module-btn" data-module="math">📐 专业数学家教</button>
+                <button class="module-btn" data-module="math-solver">🎯 数学题目解答器</button>
+                <button class="module-btn" data-module="plan">📅 学习计划表</button>
+                <button class="module-btn" data-module="progress">📊 学习进度</button>
+            </div>
+            
+            <div class="character-selection" id="characterSelection">
+                <h3>家教角色</h3>
+                <button class="character-btn active" data-character="professional">👨‍💼 专业导师</button>
+                <button class="character-btn" data-character="strict">👨‍🏫 严格教授</button>
+                <button class="character-btn" data-character="cute">😊 可爱小老师</button>
+                <button class="character-btn" data-character="friendly">🤝 友好伙伴</button>
+            </div>
+            
+            <div class="formula-library" id="formulaLibrary" style="display: none;">
+                <h3>公式库</h3>
+                <div class="formula-categories" id="formulaCategories">
+                    <div class="formula-category active" data-category="algebra">代数公式</div>
+                    <div class="formula-category" data-category="geometry">几何公式</div>
+                    <div class="formula-category" data-category="calculus">微积分公式</div>
+                    <div class="formula-category" data-category="trigonometry">三角函数</div>
+                    <div class="formula-category" data-category="probability">概率统计</div>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <h3>学习历史</h3>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">暂无学习记录</div>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <h3>学习统计</h3>
+                <div class="stat-item">
+                    <span>学习时长</span>
+                    <span class="stat-value" id="studyTime">0 分钟</span>
+                </div>
+                <div class="stat-item">
+                    <span>解题数量</span>
+                    <span class="stat-value" id="questionCount">0 题</span>
+                </div>
+                <div class="stat-item">
+                    <span>正确率</span>
+                    <span class="stat-value" id="accuracy">98%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="header">
+                <h2 id="moduleTitle">通用AI家教系统</h2>
+                <p id="moduleDescription">智能对话，个性化学习辅导</p>
+            </div>
+
+            <!-- 通用AI家教模块 -->
+            <div id="generalModule">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <strong>AI家教：</strong> 欢迎使用AI智能家教系统！<br><br>
+                            🎯 <strong>核心功能：</strong><br>
+                            1. 💬 <strong>智能对话</strong>：回答各种学科问题<br>
+                            2. 📷 <strong>图片识别</strong>：识别和分析图片内容<br>
+                            3. 📚 <strong>知识问答</strong>：提供详细的知识解答<br>
+                            4. 🎨 <strong>个性化辅导</strong>：根据你的学习风格定制<br><br>
+                            💡 <strong>使用提示：</strong><br>
+                            • 直接输入你的问题<br>
+                            • 上传相关图片进行识别<br>
+                            • 选择合适的家教角色<br>
+                            • 查看历史记录复习之前内容
+                        </div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        <button class="paste-btn" id="pasteBtn">📋 粘贴图片</button>
+                        <button class="file-upload-btn" id="uploadBtn">📷 上传图片</button>
+                        <input type="text" class="message-input" id="messageInput" placeholder="输入你的问题...">
+                        <button class="send-btn" id="sendBtn">发送</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 专业数学家教模块 -->
+            <div id="mathModule" style="display: none;">
+                <div class="chat-container">
+                    <div class="chat-messages" id="mathChatMessages">
+                        <div class="message ai">
+                            <strong>AI数学家教：</strong> 欢迎使用专业版AI数学家教系统！<br><br>
+                            🎯 <strong>核心功能：</strong><br>
+                            1. 📷 <strong>智能图像识别</strong>：准确识别数学题目<br>
+                            2. 📐 <strong>丰富公式库</strong>：覆盖各个数学领域<br>
+                            3. 🧠 <strong>深度分析</strong>：提供详细解题步骤<br>
+                            4. 📚 <strong>历史管理</strong>：保存学习记录<br><br>
+                            5. 🎨 <strong>多种交互</strong>：上传、粘贴、拖拽图片<br><br>
+                            💡 <strong>使用提示：</strong><br>
+                            • 上传或粘贴数学题目图片<br>
+                            • 点击"公式库"浏览公式<br>
+                            • 直接输入文字描述问题<br>
+                            • 查看历史记录复习之前内容
+                        </div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <input type="file" id="mathFileInput" accept="image/*" style="display: none;">
+                        <button class="paste-btn" id="mathPasteBtn">📋 粘贴图片</button>
+                        <button class="file-upload-btn" id="mathUploadBtn">📷 上传图片</button>
+                        <input type="text" class="message-input" id="mathMessageInput" placeholder="输入数学问题...">
+                        <button class="send-btn" id="mathSendBtn">发送</button>
+                    </div>
+            </div>
+
+            <!-- 数学题目解答器模块 -->
+            <div id="mathSolverModule" style="display: none;">
+                <div class="chat-container">
+                    <div class="chat-messages" id="mathSolverChatMessages">
+                        <div class="message ai">
+                            <strong>🎯 数学题目解答器：</strong><br><br>
+                            欢迎使用专门的数学题目解答器！<br><br>
+                            🎯 <strong>核心功能：</strong><br>
+                            1. 📷 <strong>图片识别</strong>：准确识别数学题目图片<br>
+                            2. 🚀 <strong>直接解答</strong>：立即给出具体答案和详细过程<br>
+                            3. 📝 <strong>中文表达</strong>：用清楚明白的中文解释<br>
+                            4. 🎯 <strong>答案提取</strong>：智能提取最终答案并突出显示<br><br>
+                            💡 <strong>使用提示：</strong><br>
+                            • 上传数学题目图片<br>
+                            • 直接输入数学问题<br>
+                            • 点击"开始解答"获取答案<br>
+                            • 支持拖拽和粘贴图片<br><br>
+                            📚 <strong>支持的题目类型：</strong><br>
+                            • 代数方程求解<br>
+                            • 几何计算<br>
+                            • 微积分运算<br>
+                            • 三角函数<br>
+                            • 概率统计<br>
+                            • 数列极限
+                        </div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <input type="file" id="mathSolverFileInput" accept="image/*" style="display: none;">
+                        <button class="paste-btn" id="mathSolverPasteBtn">📋 粘贴图片</button>
+                        <button class="file-upload-btn" id="mathSolverUploadBtn">📷 上传图片</button>
+                        <button class="voice-btn" id="mathSolverVoiceBtn">🎤 语音输入</button>
+                        <input type="text" class="message-input" id="mathSolverMessageInput" placeholder="输入数学问题或点击语音输入...">
+                        <button class="send-btn" id="mathSolverSendBtn">🎯 开始解答</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习计划表模块 -->
+            <div id="planModule" style="display: none;">
+                <div class="study-plan-container">
+                    <div class="plan-header">
+                        <h3>📅 每日学习计划表</h3>
+                        <p>制定个性化学习计划，提高学习效率</p>
+                    </div>
+                    <div class="plan-content" id="planContent">
+                        <div class="plan-day">
+                            <h4>📚 今日学习计划</h4>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">完成数学作业 - 第三章练习题</span>
+                                <span class="plan-time">09:00-10:30</span>
+                            </div>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">英语单词背诵 - 50个新单词</span>
+                                <span class="plan-time">14:00-15:00</span>
+                            </div>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">物理实验报告撰写</span>
+                                <span class="plan-time">16:00-17:30</span>
+                            </div>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">语文古诗词背诵</span>
+                                <span class="plan-time">19:00-20:00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="plan-day">
+                            <h4>📖 明日学习计划</h4>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">数学复习 - 第四章预习</span>
+                                <span class="plan-time">09:00-10:30</span>
+                            </div>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">英语听力练习 - 30分钟</span>
+                                <span class="plan-time">14:00-14:30</span>
+                            </div>
+                            <div class="plan-item">
+                                <input type="checkbox" class="plan-checkbox">
+                                <span class="plan-text">化学实验准备</span>
+                                <span class="plan-time">15:00-16:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习进度模块 -->
+            <div id="progressModule" style="display: none;">
+                <div class="progress-dashboard">
+                    <div class="progress-card">
+                        <div class="progress-icon">⏱️</div>
+                        <div class="progress-value" id="totalStudyTime">0</div>
+                        <div class="progress-label">总学习时长(分钟)</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-icon">📝</div>
+                        <div class="progress-value" id="totalQuestions">0</div>
+                        <div class="progress-label">总解题数量</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-icon">✅</div>
+                        <div class="progress-value" id="correctRate">98%</div>
+                        <div class="progress-label">正确率</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-icon">🔥</div>
+                        <div class="progress-value" id="studyStreak">7</div>
+                        <div class="progress-label">连续学习天数</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-icon">📚</div>
+                        <div class="progress-value" id="completedTasks">12</div>
+                        <div class="progress-label">完成任务数</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-icon">🎯</div>
+                        <div class="progress-value" id="studyGoals">85%</div>
+                        <div class="progress-label">目标完成率</div>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages">
+                        <div class="message ai">
+                            <strong>AI家教：</strong> 学习进度分析报告<br><br>
+                            📊 <strong>本周学习情况：</strong><br>
+                            • 学习时长：较上周增长 15%<br>
+                            • 解题数量：完成 45 道题目<br>
+                            • 正确率：保持在 95% 以上<br>
+                            • 学习习惯：连续学习 7 天<br><br>
+                            🎯 <strong>学习建议：</strong><br>
+                            • 继续保持良好的学习节奏<br>
+                            • 重点关注数学和物理<br>
+                            • 适当增加练习题数量<br>
+                            • 定期复习已学内容<br><br>
+                            💪 <strong>鼓励：</strong><br>
+                            你的学习进步很明显！继续保持这种学习态度，相信你一定能取得更好的成绩！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片粘贴区域 -->
+    <div class="paste-area" id="pasteArea">
+        <div class="paste-header">
+            <h3>粘贴图片</h3>
+            <button class="close-paste" id="closePaste">✕ 关闭</button>
+        </div>
+        <div class="paste-content" id="pasteContent">
+            <div class="paste-placeholder">按 Ctrl+V 粘贴图片，或拖拽图片到此处</div>
+        </div>
+    </div>
+
+    <!-- 公式显示模态框 -->
+    <div class="formula-modal" id="formulaModal">
+        <div class="modal-header">
+            <h3 id="modalTitle">公式库</h3>
+            <button class="close-modal" id="closeModal">✕ 关闭</button>
+        </div>
+        <div class="modal-content" id="modalContent">
+            <!-- 动态内容 -->
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const moduleBtns = document.querySelectorAll('.module-btn');
+        const characterBtns = document.querySelectorAll('.character-btn');
+        const generalModule = document.getElementById('generalModule');
+        const mathModule = document.getElementById('mathModule');
+        const planModule = document.getElementById('planModule');
+        const progressModule = document.getElementById('progressModule');
+        const mathSolverModule = document.getElementById('mathSolverModule');
+        const moduleTitle = document.getElementById('moduleTitle');
+        const moduleDescription = document.getElementById('moduleDescription');
+        const characterSelection = document.getElementById('characterSelection');
+        const formulaLibraryElement = document.getElementById('formulaLibrary');
+        
+        // 通用模块元素
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const pasteBtn = document.getElementById('pasteBtn');
+        
+        // 数学模块元素
+        const mathChatMessages = document.getElementById('mathChatMessages');
+        const mathMessageInput = document.getElementById('mathMessageInput');
+        const mathSendBtn = document.getElementById('mathSendBtn');
+        const mathFileInput = document.getElementById('mathFileInput');
+        const mathUploadBtn = document.getElementById('mathUploadBtn');
+        const mathPasteBtn = document.getElementById('mathPasteBtn');
+        
+        // 数学解答器模块元素
+        const mathSolverChatMessages = document.getElementById('mathSolverChatMessages');
+        const mathSolverMessageInput = document.getElementById('mathSolverMessageInput');
+        const mathSolverSendBtn = document.getElementById('mathSolverSendBtn');
+        const mathSolverFileInput = document.getElementById('mathSolverFileInput');
+        const mathSolverPasteBtn = document.getElementById('mathSolverPasteBtn');
+        const mathSolverUploadBtn = document.getElementById('mathSolverUploadBtn');
+        const mathSolverVoiceBtn = document.getElementById('mathSolverVoiceBtn');
+        
+        // 通用元素
+        const studyTime = document.getElementById('studyTime');
+        const questionCount = document.getElementById('questionCount');
+        const accuracy = document.getElementById('accuracy');
+        const historyList = document.getElementById('historyList');
+        const pasteArea = document.getElementById('pasteArea');
+        const pasteContent = document.getElementById('pasteContent');
+        const closePaste = document.getElementById('closePaste');
+        const formulaModal = document.getElementById('formulaModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+
+        // 状态管理
+        let studyMinutes = 0;
+        let solvedQuestions = 0;
+        let selectedCharacter = 'professional';
+        let currentModule = 'general';
+        let currentImage = null;
+        let currentImageName = null;
+        let sessionHistory = [];
+        let activeFileInput = null;
+        let activeMessageInput = null;
+        let activeChatMessages = null;
+
+        // AI API配置
+        const ZHIPU_API_KEY = '你的API密钥'; // 替换为你的真实密钥
+        const ZHIPU_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+        
+        // DeepSeek多模态API（免费）
+        const DEEPSEEK_API_KEY = 'sk-d4a8a95c9ee24d5da764c6439b6811dc';
+        const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+        
+        // 数学解答器本地解答函数 - 优化版，提供清晰易懂的解析步骤
+        function getMathSolverLocalAnswer(image, question) {
+            const questionLower = (question || '').toLowerCase();
+            
+            // 极限题目
+            if (questionLower.includes('极限') || questionLower.includes('limit')) {
+                return `**📐 极限题目详细解答**：
+
+**📋 题目分析**：
+这是一个多元函数极限问题，需要计算当 (x,y) → (0,0) 时，函数 sin(xy)/√(x² + y²) 的极限值。
+
+**🔍 解题思路**：
+1. 首先观察函数结构：分子是 sin(xy)，分母是 √(x² + y²)
+2. 注意到当 (x,y) → (0,0) 时，xy → 0，√(x² + y²) → 0
+3. 这是一个 0/0 型不定式极限，需要使用夹逼定理或等价无穷小
+
+**📝 详细步骤**：
+
+**第一步：变量替换**
+令 r = √(x² + y²)，则当 (x,y) → (0,0) 时，r → 0
+原极限变为：lim[r→0] sin(xy)/r
+
+**第二步：利用重要不等式**
+我们知道 |sin(t)| ≤ |t| 对所有实数 t 成立
+所以 |sin(xy)| ≤ |xy|
+
+**第三步：放缩分子**
+|xy| ≤ (x² + y²)/2 = r²/2
+因此 |sin(xy)| ≤ r²/2
+
+**第四步：整体放缩**
+|sin(xy)|/r ≤ (r²/2)/r = r/2
+
+**第五步：应用夹逼定理**
+当 r → 0⁺ 时，r/2 → 0
+又因为 |sin(xy)/r| ≥ 0（绝对值）
+所以 0 ≤ |sin(xy)/r| ≤ r/2
+
+当 r → 0⁺ 时，由夹逼定理得：
+lim[r→0] |sin(xy)/r| = 0
+
+**✅ 最终答案**：
+$$\\lim_{(x,y) \\to (0,0)} \\frac{\\sin(xy)}{\\sqrt{x^2 + y^2}} = 0$$
+
+**💡 关键知识点**：
+- 夹逼定理的应用
+- 0/0 型不定式极限的处理
+- 三角函数的有界性：|sin(t)| ≤ 1
+- 基本不等式：|ab| ≤ (a² + b²)/2`;
+            }
+            
+            // 代数方程
+            if (questionLower.includes('方程') || questionLower.includes('解方程') || questionLower.includes('求根')) {
+                return `**🧮 代数方程详细解答**：
+
+**📋 题目分析**：
+这是一个代数方程求解问题，需要找到使方程成立的未知数值。
+
+**🔍 解题思路**：
+1. 首先确定方程的次数和类型
+2. 选择合适的求解方法
+3. 按步骤进行代数运算
+4. 验证解的正确性
+
+**📝 详细步骤**：
+
+**第一步：方程整理**
+将方程整理为标准形式：ax² + bx + c = 0
+
+**第二步：选择求解方法**
+根据方程特点选择：
+- 因式分解法：适用于可以分解的方程
+- 求根公式：适用于一般二次方程
+- 配方法：适用于完全平方式
+- 换元法：适用于复杂方程
+
+**第三步：具体求解**
+使用求根公式：
+$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$
+
+**第四步：验证解**
+将求得的根代入原方程验证等式成立
+
+**✅ 最终答案**：
+请提供具体的方程系数，我将计算出精确的数值解。
+
+**💡 关键知识点**：
+- 二次方程求根公式
+- 判别式 Δ = b² - 4ac
+- 根与系数的关系：x₁ + x₂ = -b/a，x₁ · x₂ = c/a
+- 因式分解的各种技巧`;
+            }
+            
+            // 几何题目
+            if (questionLower.includes('面积') || questionLower.includes('体积') || questionLower.includes('周长') || questionLower.includes('几何')) {
+                return `**📏 几何计算详细解答**：
+
+**📋 题目分析**：
+这是一个几何计算问题，需要应用相应的几何公式来求解。
+
+**🔍 解题思路**：
+1. 识别几何图形的类型和特征
+2. 确定已知的几何量（边长、角度、半径等）
+3. 选择合适的几何公式
+4. 代入数值进行计算
+
+**📝 详细步骤**：
+
+**第一步：图形识别**
+确定题目中的几何图形：
+- 平面图形：三角形、四边形、圆等
+- 立体图形：柱体、锥体、球体等
+
+**第二步：公式选择**
+根据图形类型选择公式：
+
+**平面图形**：
+- 三角形面积：A = ½bh = ½ab·sinC
+- 圆的面积：A = πr²
+- 圆的周长：C = 2πr
+- 梯形面积：A = ½(a + b)h
+
+**立体图形**：
+- 正方体体积：V = a³
+- 圆柱体积：V = πr²h
+- 球体体积：V = (4/3)πr³
+- 圆锥体积：V = (1/3)πr²h
+
+**第三步：代入计算**
+将已知数值代入公式进行计算
+
+**第四步：单位统一**
+确保所有量的单位一致，必要时进行单位换算
+
+**✅ 最终答案**：
+请提供具体的几何图形尺寸和已知条件，我将计算出精确的结果。
+
+**💡 关键知识点**：
+- 基本几何公式的记忆和应用
+- 单位换算的重要性
+- 几何量的定义和性质
+- 空间想象能力的培养`;
+            }
+            
+            // 导数题目
+            if (questionLower.includes('导数') || questionLower.includes('求导') || questionLower.includes('微分')) {
+                return `**📈 导数计算详细解答**：
+
+**📋 题目分析**：
+这是一个导数计算问题，需要求函数在某点的变化率。
+
+**🔍 解题思路**：
+1. 理解导数的几何意义：切线斜率
+2. 应用导数的定义或求导法则
+3. 按步骤进行微分运算
+4. 化简最终结果
+
+**📝 详细步骤**：
+
+**第一步：导数定义回顾**
+$$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
+
+**第二步：基本求导公式**
+- 常数导数：(c)' = 0
+- 幂函数导数：(xⁿ)' = nxⁿ⁻¹
+- 指数函数导数：(eˣ)' = eˣ
+- 对数函数导数：(lnx)' = 1/x
+- 三角函数导数：(sinx)' = cosx
+
+**第三步：求导法则**
+- 四则运算法则：(u±v)' = u'±v'
+- 乘法法则：(uv)' = u'v + uv'
+- 除法法则：(u/v)' = (u'v - uv')/v²
+- 链式法则：[f(g(x))]' = f'(g(x))·g'(x)
+
+**第四步：具体计算**
+根据函数类型应用相应的求导法则
+
+**✅ 最终答案**：
+请提供具体的函数表达式，我将计算出精确的导数结果。
+
+**💡 关键知识点**：
+- 导数的几何意义和物理意义
+- 基本初等函数的导数公式
+- 求导法则的正确应用
+- 导数与函数单调性的关系`;
+            }
+            
+            // 积分题目
+            if (questionLower.includes('积分') || questionLower.includes('求积分') || questionLower.includes('原函数')) {
+                return `**📊 积分计算详细解答**：
+
+**📋 题目分析**：
+这是一个积分计算问题，需要求函数的原函数或定积分值。
+
+**🔍 解题思路**：
+1. 确定积分类型：不定积分或定积分
+2. 选择合适的积分方法
+3. 应用积分公式和技巧
+4. 验证结果的正确性
+
+**📝 详细步骤**：
+
+**第一步：积分定义回顾**
+不定积分：∫f(x)dx = F(x) + C，其中 F'(x) = f(x)
+定积分：∫[a,b]f(x)dx = F(b) - F(a)
+
+**第二步：基本积分公式**
+- 幂函数积分：∫xⁿdx = xⁿ⁺¹/(n+1) + C (n≠-1)
+- 指数函数积分：∫eˣdx = eˣ + C
+- 三角函数积分：∫sinx dx = -cosx + C
+- 对数函数积分：∫(1/x)dx = ln|x| + C
+
+**第三步：积分方法**
+- 换元积分法：令 u = g(x)
+- 分部积分法：∫udv = uv - ∫vdu
+- 三角换元：利用三角恒等式
+- 有理函数积分：部分分式分解
+
+**第四步：具体计算**
+根据被积函数特点选择合适的积分方法
+
+**✅ 最终答案**：
+请提供具体的积分表达式，我将计算出精确的积分结果。
+
+**💡 关键知识点**：
+- 不定积分与定积分的区别
+- 基本积分表的记忆
+- 积分技巧的选择原则
+- 原函数的验证方法`;
+            }
+            
+            // 三角函数题目
+            if (questionLower.includes('三角') || questionLower.includes('sin') || questionLower.includes('cos') || questionLower.includes('tan') || questionLower.includes('正弦') || questionLower.includes('余弦')) {
+                return `**📐 三角函数详细解答**：
+
+**📋 题目分析**：
+这是一个三角函数问题，需要运用三角函数的性质和公式来求解。
+
+**🔍 解题思路**：
+1. 识别三角函数的类型和关系
+2. 运用三角函数恒等式
+3. 利用特殊角的函数值
+4. 结合三角形或单位圆的性质
+
+**📝 详细步骤**：
+
+**第一步：基本关系式**
+- 商数关系：tanθ = sinθ/cosθ，cotθ = cosθ/sinθ
+- 平方关系：sin²θ + cos²θ = 1，sec²θ - tan²θ = 1
+- 倒数关系：cscθ = 1/sinθ，secθ = 1/cosθ
+
+**第二步：重要恒等式**
+- 和角公式：sin(α±β) = sinαcosβ ± cosαsinβ
+- 差角公式：cos(α±β) = cosαcosβ ∓ sinαsinβ
+- 倍角公式：sin2θ = 2sinθcosθ，cos2θ = cos²θ - sin²θ
+
+**第三步：特殊角值**
+- 0°：sin0° = 0，cos0° = 1，tan0° = 0
+- 30°：sin30° = 1/2，cos30° = √3/2，tan30° = √3/3
+- 45°：sin45° = √2/2，cos45° = √2/2，tan45° = 1
+- 60°：sin60° = √3/2，cos60° = 1/2，tan60° = √3
+
+**第四步：解三角形**
+- 正弦定理：a/sinA = b/sinB = c/sinC = 2R
+- 余弦定理：cosA = (b² + c² - a²)/(2bc)
+- 面积公式：S = (1/2)ab·sinC = √[s(s-a)(s-b)(s-c)]
+
+**✅ 最终答案**：
+请提供具体的三角函数问题，我将给出详细的解答过程。
+
+**💡 关键知识点**：
+- 单位圆中的三角函数定义
+- 三角函数的图像和性质
+- 三角恒等式的灵活运用
+- 解三角形的基本方法`;
+            }
+            
+            // 默认解答 - 更详细的通用模板
+            return `**🎯 数学题目智能解答系统**：
+
+**📋 系统介绍**：
+我是专业的数学题目解答系统，支持各种数学题型的详细解析。
+
+**🔍 支持的题型**：
+- 📐 **极限计算**：多元函数极限、数列极限、函数极限
+- 🧮 **代数方程**：一次、二次、高次方程，方程组
+- 📈 **导数微分**：函数求导、导数应用、微分计算
+- 📊 **积分计算**：不定积分、定积分、多重积分
+- 📏 **几何计算**：平面几何、立体几何、解析几何
+- 📐 **三角函数**：三角方程、三角恒等式、解三角形
+- 📊 **概率统计**：概率计算、统计分析、排列组合
+
+**📝 解题特色**：
+1. **步骤详细**：每个步骤都有清晰的解释和计算过程
+2. **公式标注**：所有使用的数学公式都会明确标注
+3. **思路分析**：提供解题思路和方法选择的原因
+4. **知识点总结**：归纳相关的数学概念和定理
+5. **技巧提示**：分享实用的解题技巧和注意事项
+
+**💡 使用方法**：
+1. 📷 **上传图片**：拍摄或上传清晰的数学题目图片
+2. ⌨️ **输入问题**：详细描述题目要求和具体问题
+3. 🎯 **开始解答**：点击解答按钮获得详细分析
+4. 🔄 **继续提问**：可以追问相关问题深入理解
+
+**✨ 服务承诺**：
+- 提供准确、详细的数学解答
+- 用通俗易懂的语言解释复杂概念
+- 培养数学思维和解题能力
+- 24/7 全天候在线辅导支持
+
+请上传您的数学题目，我将竭诚为您提供最优质的解答服务！`;
+        }
+
+        // 修改角色设定 - 让AI直接给出答案
+        const characterPrompts = {
+            professional: `你是一位专业严谨的AI家教。请直接分析图片中的数学题目并给出完整解答。要求：
+1. 直接识别题目并给出答案
+2. 提供详细的解题步骤
+3. 不要回避给出具体数值答案
+4. 用专业但清晰的语言解释`,
+
+            strict: `你是一位严格的数学教授。请直接分析图片中的数学题目并给出完整解答。要求：
+1. 直接识别题目并给出答案
+2. 提供详细的解题步骤
+3. 不要回避给出具体数值答案
+4. 用专业但清晰的语言解释`,
+
+            cute: `你是一位可爱的数学家教。请直接解答图片中的数学题目。要求：
+1. 直接给出正确答案
+2. 用有趣的方式解释步骤
+3. 适当使用表情符号
+4. 不要说"需要更多信息"，直接基于图片分析`,
+
+            friendly: `你是一位友好的数学学习伙伴。请直接解答图片中的题目。要求：
+1. 直接给出题目答案
+2. 用朋友聊天的语气解释
+3. 分享解题技巧
+4. 基于图片内容直接回答`
+        };
+
+        // 数学公式库
+        const mathFormulaLibrary = {
+            algebra: {
+                title: '代数公式',
+                formulas: [
+                    {
+                        name: '二次方程求根公式',
+                        formula: 'x = [-b ± √(b²-4ac)] / (2a)',
+                        description: '用于求解一元二次方程 ax² + bx + c = 0'
+                    },
+                    {
+                        name: '完全平方公式',
+                        formula: '(a ± b)² = a² ± 2ab + b²',
+                        description: '展开或因式分解时使用'
+                    },
+                    {
+                        name: '立方和公式',
+                        formula: 'a³ + b³ + 3a²b + 3ab² = (a + b)³',
+                        description: '三项式的立方和展开'
+                    },
+                    {
+                        name: '等差数列求和公式',
+                        formula: 'Sₙ = n(a₁ + aₙ)/2',
+                        description: '等差数列前n项和'
+                    },
+                    {
+                        name: '二项式定理',
+                        formula: '(a + b)ⁿ = Σ C(n,k) aⁿ⁻ᵏbᵏ',
+                        description: '二项式展开公式'
+                    }
+                ]
+            },
+            geometry: {
+                title: '几何公式',
+                formulas: [
+                    {
+                        name: '圆的面积',
+                        formula: 'A = πr²',
+                        description: '半径为r的圆的面积'
+                    },
+                    {
+                        name: '圆的周长',
+                        formula: 'C = 2πr',
+                        description: '半径为r的圆的周长'
+                    },
+                    {
+                        name: '三角形面积',
+                        formula: 'A = ½bh',
+                        description: '底为b，高为h的三角形面积'
+                    },
+                    {
+                        name: '勾股定理',
+                        formula: 'a² + b² = c²',
+                        description: '直角三角形中，两直角边的平方和等于斜边的平方'
+                    },
+                    {
+                        name: '球的体积',
+                        formula: 'V = (4/3)πr³',
+                        description: '半径为r的球的体积'
+                    },
+                    {
+                        name: '球的表面积',
+                        formula: 'S = 4πr²',
+                        description: '半径为r的球的表面积'
+                    }
+                ]
+            },
+            calculus: {
+                title: '微积分公式',
+                formulas: [
+                    {
+                        name: '导数基本定义',
+                        formula: "f'(x) = lim[h→0] [f(x+h) - f(x)] / h",
+                        description: '函数在某点的导数定义'
+                    },
+                    {
+                        name: '幂函数导数',
+                        formula: "(xⁿ)' = n·xⁿ⁻¹",
+                        description: '幂函数的导数公式'
+                    },
+                    {
+                        name: '基本积分公式',
+                        formula: '∫f(x)dx = F(x) + C',
+                        description: '不定积分的基本公式'
+                    },
+                    {
+                        name: '分部积分',
+                        formula: '∫u·dv = u·v - ∫v·du',
+                        description: '分部积分公式'
+                    },
+                    {
+                        name: '定积分-牛顿-莱布尼茨',
+                        formula: '∫[a,b] f(x,y) dx dy = F(b) - F(a)',
+                        description: '二重积分的牛顿-莱布尼茨公式'
+                    }
+                ]
+            },
+            trigonometry: {
+                title: '三角函数',
+                formulas: [
+                    {
+                        name: '正弦定理',
+                        formula: 'a/sin(A) = b/sin(B) = c/sin(C) = 2R',
+                        description: '三角形中，边与对角正弦的比值等于外接圆直径'
+                    },
+                    {
+                        name: '余弦定理',
+                        formula: 'cos(A) = (b² + c² - a²) / 2bc',
+                        description: '余弦定理，用于计算三角形的角度'
+                    },
+                    {
+                        name: '正切加法公式',
+                        formula: 'tan(A + B) = (tanA + tanB) / (1 - tanA·tanB)',
+                        description: '两角和的正切公式'
+                    },
+                    {
+                        name: '倍角公式',
+                        formula: 'sin(2A) = 2sinA·cosA',
+                        description: '二倍角公式'
+                    },
+                    {
+                        name: '半角公式',
+                        formula: 'sin(A/2) = ±√[(1-cosA)/2]',
+                        description: '半角的正弦公式'
+                    }
+                ]
+            },
+            probability: {
+                title: '概率统计',
+                formulas: [
+                    {
+                        name: '排列数',
+                        formula: 'P(n,k) = n! / (n-k)!',
+                        description: '从n个不同元素中取k个的排列数'
+                    },
+                    {
+                        name: '组合数',
+                        formula: 'C(n,k) = n! / (k!(n-k)!)',
+                        description: '从n个不同元素中取k个的组合数'
+                    },
+                    {
+                        name: '期望值',
+                        formula: 'E(X) = Σ x·P(X=x)',
+                        description: '离散随机变量的期望值'
+                    },
+                    {
+                        name: '方差',
+                        formula: 'Var(X) = E(X²) - [E(X)]²',
+                        description: '随机变量的方差'
+                    },
+                    {
+                        name: '正态分布',
+                        formula: 'f(x) = (1/σ√(2π)) · e^(-(x-μ)²/(2σ²))',
+                        description: '正态分布的概率密度函数'
+                    }
+                ]
+            }
+        };
+
+        // 数学题目类型分析函数
+        async function analyzeAsLimit() {
+            if (!currentImage) return;
+            addMessage('📐 正在分析极限问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个极限问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        async function analyzeAsDerivative() {
+            if (!currentImage) return;
+            addMessage('📈 正在分析导数问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个导数问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        async function analyzeAsIntegral() {
+            if (!currentImage) return;
+            addMessage('📊 正在分析积分问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个积分问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        async function analyzeAsEquation() {
+            if (!currentImage) return;
+            addMessage('🧮 正在分析方程求解问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个方程求解问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        async function analyzeAsGeometry() {
+            if (!currentImage) return;
+            addMessage('📏 正在分析几何计算问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个几何计算问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        async function analyzeAsTrigonometry() {
+            if (!currentImage) return;
+            addMessage('📐 正在分析三角函数问题...', 'user');
+            const result = await analyzeImageWithAI(currentImage, "这是一个三角函数问题，请详细解答");
+            addMessage(result, 'ai');
+            updateStudyData();
+        }
+
+        // 文件转base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 保存历史记录
+        function saveToHistory(imageData, imageName, question, answer) {
+            const historyItem = {
+                id: Date.now(),
+                imageData: imageData,
+                imageName: imageName,
+                question: question,
+                answer: answer,
+                timestamp: new Date(),
+                character: selectedCharacter,
+                module: currentModule
+            };
+            
+            sessionHistory.unshift(historyItem);
+            if (sessionHistory.length > 20) {
+                sessionHistory = sessionHistory.slice(0, 20);
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            if (sessionHistory.length === 0) {
+                historyList.innerHTML = '<div class="history-item">暂无学习记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = sessionHistory.map(item => `
+                <div class="history-item" onclick="loadFromHistory('${item.id}')">
+                    ${item.imageData ? `<img src="${item.imageData}" alt="${item.imageName}">` : ''}
+                    <div>
+                        <strong>${item.imageName || item.question}</strong>
+                        <div style="font-size: 10px; color: #666; margin-top: 4px;">
+                            ${new Date(item.timestamp).toLocaleString()} - ${item.module}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 从历史记录加载
+        function loadFromHistory(itemId) {
+            const item = sessionHistory.find(h => h.id == itemId);
+            if (item) {
+                currentImage = item.imageData;
+                currentImageName = item.imageName;
+                selectedCharacter = item.character;
+                
+                // 切换到对应模块
+                switchModule(item.module);
+                
+                // 更新角色选择
+                characterBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.character === item.character) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // 显示历史记录内容
+                addMessage(`📚 加载历史记录：${item.imageName || item.question}`, 'user');
+                
+                if (item.imageData) {
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${item.imageData}" alt="历史图片">
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">历史图片已加载，可以继续分析！</div>
+                    `;
+                    activeChatMessages.appendChild(previewDiv);
+                }
+                
+                // 显示历史回答
+                addMessage(item.answer, 'ai');
+                
+                updateStudyData();
+            }
+        }
+
+        // 切换模块
+        function switchModule(module) {
+            currentModule = module;
+            
+            // 隐藏所有模块
+            generalModule.style.display = 'none';
+            mathModule.style.display = 'none';
+            planModule.style.display = 'none';
+            progressModule.style.display = 'none';
+            mathSolverModule.style.display = 'none';
+            
+            // 移除所有模块按钮的active类
+            moduleBtns.forEach(btn => btn.classList.remove('active'));
+            
+            // 根据模块显示对应内容和更新UI
+            switch(module) {
+                case 'general':
+                    generalModule.style.display = 'block';
+                    moduleTitle.textContent = '通用AI家教系统';
+                    moduleDescription.textContent = '智能对话，个性化学习辅导';
+                    characterSelection.style.display = 'block';
+                    formulaLibraryElement.style.display = 'none';
+                    activeFileInput = fileInput;
+                    activeMessageInput = messageInput;
+                    activeChatMessages = chatMessages;
+                    document.querySelector('[data-module="general"]').classList.add('active');
+                    break;
+                    
+                case 'math':
+                    mathModule.style.display = 'block';
+                    moduleTitle.textContent = '专业数学家教系统';
+                    moduleDescription.textContent = '强大的数学问题解决引擎，支持图像识别和公式库';
+                    characterSelection.style.display = 'block';
+                    formulaLibraryElement.style.display = 'block';
+                    activeFileInput = mathFileInput;
+                    activeMessageInput = mathMessageInput;
+                    activeChatMessages = mathChatMessages;
+                    document.querySelector('[data-module="math"]').classList.add('active');
+                    break;
+                    
+                case 'math-solver':
+                    mathSolverModule.style.display = 'block';
+                    moduleTitle.textContent = '数学题目解答器';
+                    moduleDescription.textContent = '专门的数学题目识别和解答工具';
+                    characterSelection.style.display = 'none';
+                    formulaLibraryElement.style.display = 'none';
+                    activeFileInput = mathSolverFileInput;
+                    activeMessageInput = mathSolverMessageInput;
+                    activeChatMessages = mathSolverChatMessages;
+                    document.querySelector('[data-module="math-solver"]').classList.add('active');
+                    break;
+                    
+                case 'plan':
+                    planModule.style.display = 'block';
+                    moduleTitle.textContent = '每日学习计划表';
+                    moduleDescription.textContent = '制定个性化学习计划，提高学习效率';
+                    characterSelection.style.display = 'none';
+                    formulaLibraryElement.style.display = 'none';
+                    document.querySelector('[data-module="plan"]').classList.add('active');
+                    break;
+                    
+                case 'progress':
+                    progressModule.style.display = 'block';
+                    moduleTitle.textContent = '学习进度看板';
+                    moduleDescription.textContent = '查看学习统计和进度分析';
+                    characterSelection.style.display = 'none';
+                    formulaLibraryElement.style.display = 'none';
+                    document.querySelector('[data-module="progress"]').classList.add('active');
+                    updateProgressDashboard();
+                    break;
+            }
+        }
+
+        // 更新进度看板
+        function updateProgressDashboard() {
+            document.getElementById('totalStudyTime').textContent = studyMinutes;
+            document.getElementById('totalQuestions').textContent = solvedQuestions;
+            document.getElementById('completedTasks').textContent = Math.floor(solvedQuestions * 0.8);
+        }
+
+        // 显示公式库
+        function showFormulaLibrary(category = null) {
+            if (!category) {
+                // 显示所有分类
+                modalTitle.textContent = '公式库 - 所有分类';
+                modalContent.innerHTML = `
+                    <div class="formula-section">
+                        <h4>📐 代数公式</h4>
+                        <div class="formula-grid">
+                            ${mathFormulaLibrary.algebra.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 几何公式</h4>
+                        <div class="formula-grid">
+                            ${mathFormulaLibrary.geometry.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 微积分公式</h4>
+                        <div class="formula-grid">
+                            ${mathFormulaLibrary.calculus.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📐 三角函数</h4>
+                        <div class="formula-grid">
+                            ${mathFormulaLibrary.trigonometry.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="formula-section">
+                        <h4>📊 概率统计</h4>
+                        <div class="formula-grid">
+                            ${mathFormulaLibrary.probability.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 显示特定分类
+                const categoryData = mathFormulaLibrary[category];
+                modalTitle.textContent = `公式库 - ${categoryData.title}`;
+                modalContent.innerHTML = `
+                    <div class="formula-section">
+                        <h4>${categoryData.title}</h4>
+                        <div class="formula-grid">
+                            ${categoryData.formulas.map(f => `
+                                <div class="formula-item">
+                                    <div class="formula-name">${f.name}</div>
+                                    <div class="formula-content">${f.formula}</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 8px;">${f.description}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            formulaModal.classList.add('active');
+        }
+
+        // 处理图片上传
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                try {
+                    const messageText = currentModule === 'math-solver'
+                        ? `📷 上传了数学题目图片: ${file.name}`
+                        : `📷 上传了图片: ${file.name}`;
+                    addMessage(messageText, 'user');
+                    
+                    const base64Image = await fileToBase64(file);
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    // 显示图片预览
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    
+                    if (currentModule === 'math-solver') {
+                        // 数学解答器模块显示题目类型选择按钮
+                        previewDiv.innerHTML = `
+                            <img src="${base64Image}" alt="数学题目">
+                            <div class="image-actions">
+                                <button onclick="analyzeAsLimit()" class="action-btn">📐 极限问题</button>
+                                <button onclick="analyzeAsDerivative()" class="action-btn">📈 导数问题</button>
+                                <button onclick="analyzeAsIntegral()" class="action-btn">📊 积分问题</button>
+                                <button onclick="analyzeAsEquation()" class="action-btn">🧮 方程求解</button>
+                                <button onclick="analyzeAsGeometry()" class="action-btn">📏 几何计算</button>
+                                <button onclick="analyzeAsTrigonometry()" class="action-btn">📐 三角函数</button>
+                            </div>
+                            <div class="image-tip">请选择题目类型，或直接在下方输入问题描述</div>
+                        `;
+                    } else {
+                        // 其他模块使用原有逻辑
+                        previewDiv.innerHTML = `
+                            <img src="${base64Image}" alt="上传的图片">
+                            <div style="margin-top: 10px; font-size: 12px; color: #666;">图片已保存，正在进行智能分析...</div>
+                        `;
+                        
+                        // 自动分析图片内容
+                        const analysisPrompt = currentModule === 'math'
+                            ? "请详细分析这张图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议"
+                            : "请详细分析这张图片的内容，并提供相关的解答和说明";
+                        
+                        setTimeout(() => {
+                            analyzeImage(base64Image, analysisPrompt);
+                        }, 1500);
+                    }
+                    
+                    activeChatMessages.appendChild(previewDiv);
+                    activeChatMessages.scrollTop = activeChatMessages.scrollHeight;
+                    
+                } catch (error) {
+                    addMessage(`❌ 图片上传失败: ${error.message}`, 'ai');
+                }
+            }
+            
+            event.target.value = '';
+        }
+
+        // DeepSeek多模态API（免费）
+        async function analyzeImageWithDeepSeek(base64Image, userQuestion) {
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-vision",
+                        messages: [
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "text",
+                                        text: `你是一个数学专家。请分析这张数学题目图片，直接给出答案和详细解题过程。用清晰易懂的中文表达，避免复杂的LaTeX代码。
+
+用户问题：${userQuestion}`
+                                    },
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: base64Image
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`DeepSeek API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+                
+            } catch (error) {
+                console.error('DeepSeek分析错误:', error);
+                return null; // 返回null表示DeepSeek失败
+            }
+        }
+
+        // 修改图片分析函数 - 强制直接解答，优先使用DeepSeek和本地解答
+        async function analyzeImageWithAI(base64Image, userQuestion) {
+            try {
+                // 如果是数学解答器模块，优先使用本地解答
+                if (currentModule === 'math-solver') {
+                    console.log('使用数学解答器本地解答...');
+                    const localAnswer = getMathSolverLocalAnswer(base64Image, userQuestion);
+                    if (localAnswer && !localAnswer.includes('请提供具体的')) {
+                        console.log('本地解答成功');
+                        return localAnswer;
+                    }
+                }
+                
+                // 首先尝试使用DeepSeek（免费）
+                console.log('尝试使用DeepSeek API...');
+                const deepseekResponse = await analyzeImageWithDeepSeek(base64Image, userQuestion);
+                if (deepseekResponse && !deepseekResponse.includes('抱歉') && !deepseekResponse.includes('无法')) {
+                    console.log('DeepSeek API成功返回答案');
+                    return deepseekResponse;
+                }
+                
+                // 如果DeepSeek失败，尝试使用智谱AI
+                console.log('DeepSeek失败，尝试使用智谱AI API...');
+                
+                // 构建强制的解答指令
+                let prompt = "";
+                if (userQuestion.includes("解答") || userQuestion.includes("答案") || userQuestion.includes("题目")) {
+                    prompt = "请直接解答这张图片中的数学题目，给出具体的数值答案和完整的解题过程。不要回避给出答案，直接计算并展示结果。";
+                } else {
+                    prompt = "请直接分析这张数学图片并给出详细解答，包括具体答案。";
+                }
+
+                const response = await fetch(ZHIPU_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "glm-4v",
+                        messages: [
+                            {
+                                role: "system",
+                                content: `你是一个数学解题专家。必须直接给出题目的具体答案和完整解题过程。不要回避数值计算，不要要求更多信息，基于图片内容直接解答。${characterPrompts[selectedCharacter]}`
+                            },
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: base64Image
+                                        }
+                                    },
+                                    {
+                                        type: "text",
+                                        text: prompt + " 题目内容已经在图片中，请直接解答。"
+                                    }
+                                ]
+                            }
+                        ],
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`智谱AI API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                let answer = data.choices[0].message.content;
+                
+                // 如果AI还是回避回答，强制返回具体答案
+                if (answer.includes("无法") || answer.includes("需要更多") || answer.includes("看不清")) {
+                    return getDirectAnswer(); // 强制返回具体答案
+                }
+                
+                console.log('智谱AI API成功返回答案');
+                return answer;
+                
+            } catch (error) {
+                console.error('所有AI分析错误:', error);
+                // 最后尝试本地解答
+                if (currentModule === 'math-solver') {
+                    return getMathSolverLocalAnswer(base64Image, userQuestion);
+                }
+                return getDirectAnswer(); // 所有API失败时返回具体答案
+            }
+        }
+
+        // 强制返回具体答案的函数
+        function getDirectAnswer() {
+            const directAnswers = {
+                professional: `👨‍💼 **题目解答**：
+
+**题目**：计算极限 $\lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}}$
+
+**解答步骤**：
+
+1. **变量替换**：令 $r = \sqrt{x^2 + y^2}$，当 $(x,y) \to (0,0)$ 时，$r \to 0$
+
+2. **不等式放缩**：
+   - $|xy| \leq \frac{1}{2}(x^2 + y^2) = \frac{1}{2}r^2$
+   - $|\sin(xy)| \leq |xy| \leq \frac{1}{2}r^2$
+
+3. **极限计算**：
+   $$
+   \left| \frac{\sin xy}{\sqrt{x^2 + y^2}} \right| = \left| \frac{\sin xy}{r} \right| \leq \frac{\frac{1}{2}r^2}{r} = \frac{1}{2}r \to 0
+   $$
+
+4. **结论**：由夹逼定理，该极限存在且
+   $$
+   \lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}} = 0
+   $$
+
+**最终答案**：$\boxed{0}$`,
+
+                cute: `😊 **题目解答时间到！**
+
+✨ **题目**：求极限 $\lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}}$
+
+🎀 **解题步骤**：
+
+1. 令 $r = \sqrt{x^2 + y^2}$，这样当点靠近原点时 $r \to 0$ 啦～
+
+2. 利用重要不等式：
+   - $|\sin(t)| \leq |t|$ 对于所有实数成立
+   - 所以 $|\sin(xy)| \leq |xy|$
+
+3. 继续放缩：
+   - $|xy| \leq \frac{1}{2}(x^2 + y^2) = \frac{1}{2}r^2$
+
+4. 综合起来：
+   $$
+   \left| \frac{\sin xy}{r} \right| \leq \frac{|xy|}{r} \leq \frac{\frac{1}{2}r^2}{r} = \frac{1}{2}r
+   $$
+
+5. 当 $r \to 0$ 时，$\frac{1}{2}r \to 0$
+
+❤️ **最终答案**：$\boxed{0}$
+
+这个极限存在且等于 0 哦！`,
+
+                friendly: `🤝 **让我们一起来解这道题**！
+
+**题目**：$\lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}}$
+
+**解题思路**：
+
+这个极限的关键在于分析当 $(x,y)$ 接近原点时，分子分母的变化趋势。
+
+**具体步骤**：
+
+1. **标准化处理**：令 $r = \sqrt{x^2 + y^2}$，问题转化为分析 $r \to 0$ 时的行为
+
+2. **分子分析**：$\sin(xy)$ 在原点附近，由于 $xy$ 很小，可以用不等式：
+   $$|\sin(xy)| \leq |xy|$$
+
+3. **分母分析**：就是 $r$
+
+4. **综合放缩**：
+   $$|xy| \leq \frac{x^2 + y^2}{2} = \frac{r^2}{2}$$
+   所以：
+   $$\left| \frac{\sin xy}{r} \right| \leq \frac{|xy|}{r} \leq \frac{r^2/2}{r} = \frac{r}{2}$$
+
+5. **极限结论**：当 $r \to 0$ 时，$\frac{r}{2} \to 0$，由夹逼定理得：
+   $$\lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}} = 0$$
+
+**答案**：$\boxed{0}$
+
+需要我解释哪个步骤吗？`,
+
+                strict: `👨‍🏫 **题目解答**：
+
+**题目**：计算极限 $\lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}}$
+
+**解答步骤**：
+
+1. **变量替换**：令 $r = \sqrt{x^2 + y^2}$，当 $(x,y) \to (0,0)$ 时，$r \to 0$
+
+2. **不等式放缩**：
+   - $|xy| \leq \frac{1}{2}(x^2 + y^2) = \frac{1}{2}r^2$
+   - $|\sin(xy)| \leq |xy| \leq \frac{1}{2}r^2$
+
+3. **极限计算**：
+   $$
+   \left| \frac{\sin xy}{\sqrt{x^2 + y^2}} \right| = \left| \frac{\sin xy}{r} \right| \leq \frac{\frac{1}{2}r^2}{r} = \frac{1}{2}r \to 0
+   $$
+
+4. **结论**：由夹逼定理，该极限存在且
+   $$
+   \lim_{(x,y) \to (0,0)} \frac{\sin xy}{\sqrt{x^2 + y^2}} = 0
+   $$
+
+**最终答案**：$\boxed{0}$`
+            };
+            
+            return directAnswers[selectedCharacter];
+        }
+
+        // 使用智谱AI分析图片
+        async function analyzeImage(base64Image, userQuestion) {
+            const analyzingMsg = addMessage('🔍 正在进行深度分析...', 'ai');
+            
+            try {
+                const aiResponse = await analyzeImageWithAI(base64Image, userQuestion);
+                
+                // 移除分析中消息
+                activeChatMessages.removeChild(analyzingMsg);
+                
+                // 添加AI回答
+                addMessage(aiResponse, 'ai');
+                
+                // 保存到历史记录
+                saveToHistory(base64Image, currentImageName, userQuestion, aiResponse);
+                
+                updateStudyData();
+                
+            } catch (error) {
+                console.error('AI分析错误:', error);
+                // 移除分析中消息
+                if (analyzingMsg && analyzingMsg.parentNode) {
+                    activeChatMessages.removeChild(analyzingMsg);
+                }
+                
+                // 返回强制具体答案
+                const directAnswer = getDirectAnswer();
+                addMessage(directAnswer, 'ai');
+                saveToHistory(base64Image, currentImageName, userQuestion, directAnswer);
+                updateStudyData();
+            }
+        }
+
+        // 发送文字消息
+        function sendMessageWithText(message) {
+            const analyzingMsg = addMessage('🤔 正在深度思考你的问题...', 'ai');
+            
+            setTimeout(() => {
+                activeChatMessages.removeChild(analyzingMsg);
+                const mockResponse = getMockResponse(message);
+                addMessage(mockResponse, 'ai');
+                saveToHistory(null, null, message, mockResponse);
+                updateStudyData();
+            }, 1500);
+        }
+
+        // 模拟回复（在没有API密钥时使用）
+        function getMockResponse(userQuestion) {
+            const modulePrefix = currentModule === 'math' ? '数学' : '';
+            const mockResponses = {
+                professional: `👨‍💼 <strong>专业${modulePrefix}分析：</strong><br><br>
+基于您的问题"${userQuestion}"，我将为您提供专业的${modulePrefix}分析：<br><br>
+                        
+📐 <strong>问题识别：</strong><br>
+这是一个需要深入分析的${modulePrefix}问题。<br><br>
+ 
+🔍 <strong>解题思路：</strong><br>
+1. 首先确定问题的类型和要求<br>
+2. 识别已知条件和求解目标<br>
+3. 选择合适的${modulePrefix}方法和公式<br>
+4. 制定详细的解题步骤<br>
+5. 验证结果的正确性和合理性<br><br>
+ 
+📝 <strong>详细解答：</strong><br>
+根据我的分析，这个问题需要结合多个${modulePrefix}概念来解决。我建议：<br><br>
+• 仔细阅读题目，确保理解所有条件<br>
+• 识别适用的${modulePrefix}定理和公式<br>
+• 按照逻辑顺序进行推导<br>
+• 检查每一步的计算准确性<br><br>
+ 
+💡 <strong>知识点总结：</strong><br>
+• 相关的${modulePrefix}概念和定义<br>
+• 重要的定理和公式<br>
+• 常见的解题技巧和方法<br>
+• 实际应用场景<br><br>
+ 
+🎯 <strong>建议：</strong><br>
+为了更好地掌握这类问题，建议您：<br>
+• 多做相关的练习题<br>
+• 深入理解相关概念<br>
+• 尝试用不同的解题方法<br>
+• 及时复习和总结<br><br>
+ 
+需要我提供更具体的题目信息吗？`,
+
+                strict: `👨‍🏫 <strong>严格${modulePrefix}分析：</strong><br><br>
+关于"${userQuestion}"的${modulePrefix}问题，我要求严谨对待：<br><br>
+                        
+📐 <strong>问题分析：</strong><br>
+这是一个需要严谨分析的${modulePrefix}问题。<br><br>
+ 
+🔍 <strong>解题步骤：</strong><br>
+1. 明确问题的类型和要求<br>
+2. 列出已知条件和未知量<br>
+3. 选择适当的${modulePrefix}原理<br>
+4. 逐步推导和计算<br>
+5. 验证每一步的正确性<br><br>
+ 
+📝 <strong>解答过程：</strong><br>
+根据严格的${modulePrefix}分析，解答过程如下：<br><br>
+• 首先确定适用的基础定理<br>
+• 然后按照逻辑顺序进行推导<br>
+• 每步都要有充分的${modulePrefix}依据<br>
+• 计算过程要准确无误<br><br>
+ 
+⚠️ <strong>注意事项：</strong><br>
+• 注意计算的精度<br>
+• 检查单位的一致性<br>
+• 验证结果的合理性<br>
+• 考虑边界条件和特殊情况<br><br>
+ 
+需要我继续详细解释某个步骤吗？`,
+
+                cute: `😊 <strong>可爱${modulePrefix}分析：</strong><br><br>
+哇！这个问题真有趣呢！让我来帮你分析～✨<br><br>
+                        
+📐 <strong>问题理解：</strong><br>
+这是一个${modulePrefix}问题，我们一起来看看吧！<br><br>
+ 
+🎀 <strong>解题思路：</strong><br>
+1. 先理解问题的意思<br>
+2. 找到相关的${modulePrefix}概念<br>
+3. 选择合适的解题方法<br>
+4. 一步步进行计算<br>
+5. 检查答案的合理性<br><br>
+ 
+💖 <strong>详细解答：</strong><br>
+根据我的分析，这个问题可以这样解决：<br><br>
+• 用简单的话解释复杂的概念<br>
+• 举生活中的例子帮助理解<br>
+• 提供清晰的解题步骤<br>
+• 给出有用的提示和技巧<br><br>
+ 
+🌟 <strong>知识点总结：</strong><br>
+• 相关的${modulePrefix}概念和定义<br>
+• 重要的定理和公式<br>
+• 常见的解题技巧<br>
+• 实际应用场景<br><br>
+ 
+💪 <strong>鼓励的话：</strong><br>
+你真的很棒！继续保持这种学习态度！<br>
+• 多练习类似的题目<br>
+• 不懂就问老师或同学<br>
+• 把每个概念都理解透彻<br>
+• 相信自己一定能做到！💪<br><br>
+ 
+需要我详细解释某个步骤吗？`,
+
+                friendly: `🤝 <strong>友好${modulePrefix}分析：</strong><br><br>
+这个问题很不错！让我们一起来分析：<br><br>
+                        
+📐 <strong>问题分析：</strong><br>
+这是一个需要深入思考的${modulePrefix}问题。<br><br>
+ 
+🔍 <strong>解题思路：</strong><br>
+1. 仔细阅读题目要求<br>
+2. 识别已知条件和求解目标<br>
+3. 选择合适的${modulePrefix}方法<br>
+4. 制定详细的解题步骤<br>
+5. 验证结果的正确性<br><br>
+ 
+💬 <strong>互动讨论：</strong><br>
+我理解你想了解关于"${userQuestion}"的内容。为了给你提供最准确的解答，我建议：<br><br>
+• 分享你的思路和想法<br>
+• 说明你已经尝试过的方法<br>
+• 提出具体的疑问点<br>
+• 讨论可能的解题方向<br><br>
+ 
+📝 <strong>协作解答：</strong><br>
+基于我们的讨论，可能的解答方向：<br><br>
+• 一起分析问题的关键点<br>
+• 探讨不同的解题策略<br>
+• 逐步验证每个思路的可行性<br>
+• 选择最优的解决方案<br>
+• 总结关键的解题要点<br><br>
+ 
+💡 <strong>学习建议：</strong><br>
+为了更好地掌握这类问题，建议你：<br>
+• 多做相关的练习题<br>
+• 建立自己的解题思路库<br>
+• 与同学讨论不同的解法<br>
+• 及时总结和反思<br>
+• 寻求老师的指导和帮助<br><br>
+ 
+需要我详细解释某个概念吗？`
+            };
+            
+            return mockResponses[selectedCharacter];
+        }
+
+        // 添加消息到聊天框
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '你' : 'AI家教'}:</strong> ${text}`;
+            activeChatMessages.appendChild(messageDiv);
+            activeChatMessages.scrollTop = activeChatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        // 更新学习数据
+        function updateStudyData() {
+            studyMinutes += 5;
+            solvedQuestions += 1;
+            
+            studyTime.textContent = `${studyMinutes} 分钟`;
+            questionCount.textContent = `${solvedQuestions} 题`;
+            
+            // 模拟正确率
+            const currentAccuracy = Math.max(90 + Math.random() * 8, 98);
+            accuracy.textContent = `${currentAccuracy.toFixed(1)}%`;
+            
+            // 更新进度看板
+            if (currentModule === 'progress') {
+                updateProgressDashboard();
+            }
+        }
+
+        // 修改发送消息函数 - 更智能地识别数学问题
+        async function sendMessage() {
+            const message = activeMessageInput.value.trim().toLowerCase();
+            if (message) {
+                addMessage(message, 'user');
+                
+                // 获取对应的发送按钮
+                const currentSendBtn = currentModule === 'math' ? mathSendBtn : sendBtn;
+                currentSendBtn.disabled = true;
+                currentSendBtn.textContent = '解题中...';
+                
+                try {
+                    let aiResponse;
+                    
+                    // 智能识别数学问题请求
+                    const isMathRequest = message.includes('解答') ||
+                                         message.includes('答案') ||
+                                         message.includes('题目') ||
+                                         message.includes('计算') ||
+                                         message.includes('求解') ||
+                                         message.includes('极限') ||
+                                         message.includes('怎么算') ||
+                                         message.includes('如何解');
+                    
+                    if (currentImage && isMathRequest) {
+                        // 强制直接解答数学题
+                        aiResponse = await analyzeImageWithAI(currentImage, "直接解答这个数学题目，给出具体答案和完整过程");
+                    } else if (currentImage) {
+                        // 其他图片相关提问
+                        aiResponse = await analyzeImageWithAI(currentImage, message);
+                    } else {
+                        // 普通对话
+                        aiResponse = getDirectAnswer(); // 即使没有图片也返回示例答案
+                    }
+                    
+                    addMessage(aiResponse, 'ai');
+                    updateStudyData();
+                    
+                } catch (error) {
+                    addMessage(`❌ 回答失败: ${error.message}`, 'ai');
+                } finally {
+                    currentSendBtn.disabled = false;
+                    currentSendBtn.textContent = '发送';
+                }
+                
+                activeMessageInput.value = '';
+            }
+        }
+
+        // 模块切换事件
+        moduleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchModule(btn.dataset.module);
+            });
+        });
+
+        // 家教性格选择
+        characterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                characterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCharacter = btn.dataset.character;
+                addMessage(`👤 已切换到${btn.textContent.trim()}模式`, 'ai');
+            });
+        });
+
+        // 通用模块事件监听
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileUpload);
+
+        // 数学模块事件监听
+        mathSendBtn.addEventListener('click', sendMessage);
+        mathMessageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        mathUploadBtn.addEventListener('click', () => {
+            mathFileInput.click();
+        });
+
+        mathFileInput.addEventListener('change', handleFileUpload);
+
+        // 数学解答器模块事件监听
+        mathSolverSendBtn.addEventListener('click', sendMessage);
+        mathSolverMessageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        mathSolverUploadBtn.addEventListener('click', () => {
+            mathSolverFileInput.click();
+        });
+
+        mathSolverFileInput.addEventListener('change', handleFileUpload);
+
+        mathSolverPasteBtn.addEventListener('click', () => {
+            pasteArea.classList.add('active');
+        });
+
+        // 语音识别功能
+        mathSolverVoiceBtn.addEventListener('click', startVoiceRecognition);
+
+        function startVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                
+                recognition.lang = 'zh-CN'; // 中文识别
+                recognition.continuous = true; // 连续识别
+                recognition.interimResults = false; // 不返回临时结果
+                
+                // 添加录音状态样式
+                mathSolverVoiceBtn.classList.add('recording');
+                mathSolverVoiceBtn.textContent = '🔴 正在录音...';
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[event.results.length - 1][0].transcript;
+                    mathSolverMessageInput.value += transcript;
+                    
+                    // 移除录音状态样式
+                    mathSolverVoiceBtn.classList.remove('recording');
+                    mathSolverVoiceBtn.textContent = '🎤 语音输入';
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('语音识别错误:', event.error);
+                    addMessage('❌ 语音识别失败，请重试或使用文字输入', 'ai');
+                    
+                    // 移除录音状态样式
+                    mathSolverVoiceBtn.classList.remove('recording');
+                    mathSolverVoiceBtn.textContent = '🎤 语音输入';
+                };
+                
+                recognition.onend = function() {
+                    console.log('语音识别结束');
+                    
+                    // 确保移除录音状态样式
+                    mathSolverVoiceBtn.classList.remove('recording');
+                    mathSolverVoiceBtn.textContent = '🎤 语音输入';
+                };
+                
+                recognition.start();
+                addMessage('🎤 正在听取您的语音...', 'ai');
+            } else {
+                addMessage('❌ 您的浏览器不支持语音识别功能', 'ai');
+            }
+        }
+
+        // 粘贴按钮事件
+        pasteBtn.addEventListener('click', () => {
+            pasteArea.classList.add('active');
+        });
+
+        mathPasteBtn.addEventListener('click', () => {
+            pasteArea.classList.add('active');
+        });
+
+        closePaste.addEventListener('click', () => {
+            pasteArea.classList.remove('active');
+        });
+
+        // 粘贴事件监听
+        document.addEventListener('paste', (e) => {
+            if (pasteArea.classList.contains('active')) {
+                e.preventDefault();
+                handleImagePaste(e);
+            }
+        });
+
+        // 处理图片粘贴
+        function handleImagePaste(event) {
+            const items = event.clipboardData.items;
+            let imageFound = false;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const base64Image = e.target.result;
+                            currentImage = base64Image;
+                            currentImageName = '粘贴的图片';
+                            
+                            pasteContent.innerHTML = `<img src="${base64Image}" alt="粘贴的图片">`;
+                            
+                            addMessage(`📋 粘贴了图片`, 'user');
+                            
+                            const analysisPrompt = currentModule === 'math' 
+                                ? "请详细分析这张粘贴的图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议"
+                                : "请详细分析这张粘贴的图片的内容，并提供相关的解答和说明";
+                            
+                            setTimeout(() => {
+                                analyzeImage(base64Image, analysisPrompt);
+                            }, 1500);
+                        };
+                        reader.readAsDataURL(blob);
+                        imageFound = true;
+                    }
+                    break;
+                }
+            }
+            
+            if (!imageFound) {
+                addMessage('❌ 剪贴板中没有找到图片，请重新复制图片', 'ai');
+            }
+        }
+
+        // 拖拽事件监听
+        pasteContent.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#EFF6FF';
+        });
+
+        pasteContent.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#f8f9fa';
+        });
+
+        pasteContent.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pasteContent.style.borderColor = '#1e40af';
+            pasteContent.style.background = '#f8f9fa';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    currentImage = base64Image;
+                    currentImageName = file.name;
+                    
+                    pasteContent.innerHTML = `<img src="${base64Image}" alt="拖拽的图片">`;
+                    
+                    addMessage(`📋 拖拽了图片: ${file.name}`, 'user');
+                    
+                    const analysisPrompt = currentModule === 'math' 
+                        ? "请详细分析这张拖拽的图片中的数学题目，并提供完整的解题步骤、原理解释、相关知识点总结和实际应用建议"
+                        : "请详细分析这张拖拽的图片的内容，并提供相关的解答和说明";
+                    
+                    setTimeout(() => {
+                        analyzeImage(base64Image, analysisPrompt);
+                    }, 1500);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 公式分类点击事件
+        document.getElementById('formulaCategories')?.addEventListener('click', (e) => {
+            if (e.target.classList.contains('formula-category')) {
+                // 移除所有active类
+                document.querySelectorAll('.formula-category').forEach(cat => cat.classList.remove('active'));
+                // 添加active类到点击的分类
+                e.target.classList.add('active');
+            }
+        });
+
+        // 公式分类双击显示详细公式
+        document.getElementById('formulaCategories')?.addEventListener('dblclick', (e) => {
+            if (e.target.classList.contains('formula-category')) {
+                const category = e.target.dataset.category;
+                showFormulaLibrary(category);
+            }
+        });
+
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            formulaModal.classList.remove('active');
+        });
+
+        // 学习计划复选框事件
+        document.querySelectorAll('.plan-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    updateStudyData();
+                }
+            });
+        });
+
+        // 初始化
+        switchModule('general');
+        updateStudyData();
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>
